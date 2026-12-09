@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>词卡工坊 · VocabCard Studio</title>
+
+  <!-- iPad / 手机「添加到主屏幕」App 模式适配 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="词卡工坊" />
+  <meta name="theme-color" content="#FAF8F3" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23C85A38'/%3E%3Cpath d='M32 36c0-4 3-7 7-7h18c9 0 15 4 15 11v52c-4-4-10-6-17-6H39c-4 0-7-3-7-7V36zm64 0c0-4-3-7-7-7H71c-9 0-15 4-15 11v52c4-4 10-6 17-6h16c4 0 7-3 7-7V36z' fill='none' stroke='%23FAF8F3' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23C85A38'/%3E%3Cpath d='M45 50c0-6 4-10 10-10h25c13 0 21 6 21 15v73c-6-5-14-8-24-8H55c-6 0-10-4-10-10V50zm90 0c0-6-4-10-10-10h-25c-13 0-21 6-21 15v73c6-5 14-8 24-8h22c6 0 10-4 10-10V50z' fill='none' stroke='%23FAF8F3' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- 字体：Inter 与 Noto Serif SC（离线或弱网时平滑回退系统字体） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN 及安全配置注入 -->
+  <script>
+    window.applyVocabTailwindConfig = function () {
+      try {
+        if (typeof tailwind !== 'undefined' && tailwind) {
+          tailwind.config = {
+            theme: {
+              extend: {
+                colors: {
+                  paper: '#FAF8F3',
+                  cream: '#F4EFE6',
+                  cardBg: '#FFFFFF',
+                  charcoal: '#2C2A29',
+                  warmGray: '#756F68',
+                  stoneBorder: '#E6DFD3',
+                  terracotta: '#C85A38',
+                  terracottaDark: '#AE492A',
+                  terracottaLight: '#FDF1EC',
+                  sage: '#44765A',
+                  sageLight: '#EDF5F0',
+                  amberSoft: '#FEF9EC',
+                  amberBorder: '#F2DFB2'
+                },
+                fontFamily: {
+                  sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+                  serif: ['Noto Serif SC', 'Songti SC', 'STSong', 'Georgia', 'serif']
+                },
+                boxShadow: {
+                  paper: '0 2px 12px rgba(44, 42, 41, 0.05)',
+                  card: '0 10px 30px rgba(44, 42, 41, 0.08)'
+                }
+              }
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Tailwind config 跳过:', e);
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com" onload="window.applyVocabTailwindConfig()"></script>
+
+  <style>
+    html, body {
+      background-color: #FAF8F3;
+      color: #2C2A29;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-x: none;
+    }
+
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 410px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+    .flip-face-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    /* 隐藏中文自测模糊遮罩（点击可临时揭晓） */
+    .blur-masked {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .blur-masked.revealed {
+      filter: none;
+    }
+
+    /* 朗读高亮动画 */
+    .reading-highlight {
+      border-color: #C85A38 !important;
+      background-color: #FDF1EC !important;
+      box-shadow: 0 0 0 3px rgba(200, 90, 56, 0.14);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D9D0C3;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body class="bg-paper text-charcoal font-sans min-h-screen flex flex-col">
+
+  <!-- ================= 顶部导航栏 ================= -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-stoneBorder">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左侧品牌与保存状态 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-serif text-lg font-bold text-charcoal leading-tight">词卡工坊</h1>
+            <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-cream border border-stoneBorder text-warmGray">
+              ⏳ 初始化中...
+            </span>
+          </div>
+          <p class="text-[11px] text-warmGray leading-none mt-1">VocabCard Studio · 拍照识词与主动回忆</p>
+        </div>
+      </div>
+
+      <!-- 右侧核心操作按钮 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openScanModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold shadow-sm active:scale-95 transition">
+          <span>📷</span>
+          <span>拍照识词</span>
+        </button>
+        <button id="openAddCardBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-cream border border-stoneBorder text-charcoal text-sm font-medium active:scale-95 transition">
+          <span>＋</span>
+          <span>手动添词</span>
+        </button>
+        <button id="enrichDeckBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amberSoft hover:bg-amber-100/70 border border-amberBorder text-amber-900 text-sm font-medium active:scale-95 transition" title="用 AI 为当前词库缺失用法或例句的单词一键补全">
+          <span>✨</span>
+          <span class="hidden sm:inline">AI 补全用法例句</span>
+          <span class="sm:hidden">AI 补全</span>
+        </button>
+        <button id="openImportExportBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-cream border border-stoneBorder text-warmGray text-sm active:scale-95 transition" title="导入或导出词库备份">
+          <span>⇄</span>
+          <span class="hidden md:inline">备份</span>
+        </button>
+        <button id="openApiModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-cream border border-stoneBorder text-warmGray text-sm active:scale-95 transition" title="AI 接口设置">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 主工作区 ================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 词库选择器与学习进度卡片 -->
+    <section class="bg-cardBg rounded-2xl border border-stoneBorder p-4 sm:p-5 shadow-paper">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-2 flex-wrap flex-1">
+          <label for="deckSelect" class="text-xs font-semibold uppercase tracking-wider text-warmGray">当前词库</label>
+          <select id="deckSelect" class="flex-1 min-w-[200px] max-w-md px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+          </select>
+          <button id="newDeckBtn" type="button" class="px-3 py-2 rounded-xl bg-cream hover:bg-stoneBorder/60 text-xs font-semibold text-charcoal transition">
+            ＋ 新建词库
+          </button>
+          <button id="deleteDeckBtn" type="button" class="px-2.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-stoneBorder hover:border-red-200 text-xs text-warmGray hover:text-red-600 transition" title="删除当前词库">
+            🗑
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-xs text-warmGray">已掌握进度</div>
+            <div class="text-sm font-bold text-charcoal">
+              <span id="masteredCountEl" class="text-sage">0</span>
+              <span class="text-warmGray font-normal">/</span>
+              <span id="totalCountEl">0</span>
+              <span class="text-xs font-normal text-warmGray ml-1">(<span id="masteredPercentEl">0%</span>)</span>
+            </div>
+          </div>
+          <div class="w-28 h-2.5 rounded-full bg-cream overflow-hidden border border-stoneBorder/70">
+            <div id="masteredBarEl" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模式切换标签栏 -->
+      <div class="mt-4 pt-4 border-t border-stoneBorder/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex p-1 rounded-xl bg-cream border border-stoneBorder/70 w-full sm:w-auto">
+          <button type="button" data-tab="overview" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition">
+            📖 先顺一遍
+          </button>
+          <button type="button" data-tab="flashcards" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition">
+            🃏 抽认卡辨认
+          </button>
+          <button type="button" data-tab="quiz" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition">
+            🎯 随机抽查
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-warmGray">
+          <span>朗读语速：</span>
+          <button id="speedNormalBtn" type="button" class="px-2.5 py-1.5 rounded-lg border font-medium transition">常速 1.0x</button>
+          <button id="speedSlowBtn" type="button" class="px-2.5 py-1.5 rounded-lg border font-medium transition">慢速 0.75x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 模式 1：先顺一遍 ================= -->
+    <section id="panel-overview" class="space-y-4">
+      <div class="bg-cardBg rounded-2xl border border-stoneBorder p-3.5 sm:p-4 shadow-paper flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="readAllBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta border border-terracotta/25 text-sm font-semibold transition">
+            <span>▶</span>
+            <span>顺序领读全部</span>
+          </button>
+          <button id="toggleBlurBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paper hover:bg-cream border border-stoneBorder text-charcoal text-sm font-medium transition">
+            <span>🙈</span>
+            <span>隐藏中文自测</span>
+          </button>
+          <button id="toggleDetailsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paper hover:bg-cream border border-stoneBorder text-charcoal text-sm font-medium transition">
+            <span>📝</span>
+            <span>收起用法例句</span>
+          </button>
+        </div>
+
+        <div class="flex-1 min-w-[180px] max-w-xs">
+          <input id="overviewSearchInput" type="search" placeholder="搜索单词、释义或例句..." class="w-full px-3.5 py-2 rounded-xl bg-paper border border-stoneBorder text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30" />
+        </div>
+      </div>
+
+      <div id="overviewListContainer" class="space-y-5"></div>
+    </section>
+
+    <!-- ================= 模式 2：抽认卡辨认 ================= -->
+    <section id="panel-flashcards" class="hidden space-y-4">
+      <div class="bg-cardBg rounded-2xl border border-stoneBorder p-3.5 sm:p-4 shadow-paper flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="fcFilterAllBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">全部卡片</button>
+          <button id="fcFilterUnmasteredBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">仅看未掌握</button>
+          <button id="fcShuffleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stoneBorder text-xs font-semibold text-charcoal transition">🔀 随机打乱</button>
+          <button id="fcResetOrderBtn" type="button" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-cream border border-stoneBorder text-xs font-semibold text-warmGray transition">↺ 从头开始</button>
+        </div>
+        <div class="text-sm font-semibold text-charcoal">
+          第 <span id="fcCurrentNum" class="text-terracotta">0</span> / <span id="fcTotalNum">0</span> 张
+        </div>
+      </div>
+
+      <div id="fcEmptyState" class="hidden bg-cardBg rounded-3xl border border-stoneBorder p-10 text-center shadow-paper space-y-3">
+        <div class="text-4xl">🎉</div>
+        <h3 class="font-serif text-xl font-bold text-charcoal">太棒了，当前筛选下没有待辨认的卡片！</h3>
+        <p class="text-sm text-warmGray">你可以切换到「全部卡片」复习一遍，或者去「随机抽查」检验成果。</p>
+        <button id="fcShowAllFallbackBtn" type="button" class="px-4 py-2.5 rounded-xl bg-terracotta text-white text-sm font-semibold">查看全部卡片</button>
+      </div>
+
+      <div id="fcStage" class="max-w-2xl mx-auto space-y-4">
+        <div id="fcSwipeArea" class="perspective-1000 select-none">
+          <div id="fcCardInner" class="flip-card-inner cursor-pointer">
+            <!-- 卡片正面 -->
+            <div class="flip-face bg-cardBg border-2 border-stoneBorder shadow-card p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span id="fcFrontCategory" class="px-3 py-1 rounded-full bg-cream text-warmGray text-xs font-semibold"></span>
+                <span id="fcFrontMasteredBadge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+              </div>
+
+              <div class="my-auto py-6 text-center space-y-4">
+                <div id="fcFrontTerm" class="font-serif text-4xl sm:text-5xl font-bold text-charcoal tracking-tight break-words"></div>
+                <div id="fcFrontPos" class="text-sm text-warmGray font-medium"></div>
+                <div class="pt-2">
+                  <button id="fcFrontSpeakBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta border border-terracotta/25 text-sm font-semibold shadow-sm active:scale-95 transition">
+                    <span>🔊</span>
+                    <span>朗读发音</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-warmGray flex items-center justify-center gap-2">
+                <span>轻触卡片翻转查看音标、用法与例句</span>
+                <span class="hidden sm:inline">· 支持左右滑动切卡</span>
+              </div>
+            </div>
+
+            <!-- 卡片背面 -->
+            <div class="flip-face flip-face-back bg-cardBg border-2 border-terracotta/35 shadow-card p-5 sm:p-7 flex flex-col gap-4">
+              <div class="flex items-start justify-between gap-3 border-b border-stoneBorder/70 pb-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="fcBackTerm" class="font-serif text-2xl font-bold text-charcoal"></span>
+                    <span id="fcBackPos" class="px-2 py-0.5 rounded-md bg-cream text-warmGray text-xs font-medium"></span>
+                  </div>
+                  <div id="fcBackPron" class="text-sm text-terracotta font-mono mt-1"></div>
+                </div>
+                <button id="fcBackSpeakBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-semibold transition">
+                  🔊 读单词
+                </button>
+              </div>
+
+              <div>
+                <div class="text-xs font-semibold text-warmGray mb-1">中文释义</div>
+                <div id="fcBackMeaning" class="text-xl font-bold text-charcoal"></div>
+              </div>
+
+              <div id="fcBackUsageWrap" class="rounded-xl bg-amberSoft border border-amberBorder p-3.5 space-y-1">
+                <div class="text-xs font-bold text-amber-900">💡 词语用法</div>
+                <p id="fcBackUsage" class="text-sm text-charcoal leading-relaxed"></p>
+              </div>
+
+              <div id="fcBackExampleWrap" class="rounded-xl bg-paper border border-stoneBorder p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-sage">📝 实用例句</span>
+                  <button id="fcBackSpeakExampleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sageLight hover:bg-sage hover:text-white text-sage text-xs font-semibold transition">
+                    🔊 读例句
+                  </button>
+                </div>
+                <p id="fcBackExample" class="text-sm font-semibold text-charcoal leading-relaxed"></p>
+                <p id="fcBackExampleZh" class="text-xs text-warmGray leading-relaxed"></p>
+              </div>
+
+              <div class="mt-auto pt-1 text-center text-[11px] text-warmGray">
+                轻触空白处可翻回正面
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <button id="fcPrevBtn" type="button" class="py-3 px-2 rounded-2xl bg-cardBg hover:bg-cream border border-stoneBorder text-charcoal text-sm font-semibold shadow-paper active:scale-95 transition">
+            ← 上一张
+          </button>
+          <button id="fcMarkUnknownBtn" type="button" class="py-3 px-2 rounded-2xl bg-terracottaLight hover:bg-terracotta hover:text-white border border-terracotta/30 text-terracotta text-sm font-semibold shadow-paper active:scale-95 transition">
+            😕 还不太熟
+          </button>
+          <button id="fcMarkKnownBtn" type="button" class="py-3 px-2 rounded-2xl bg-sageLight hover:bg-sage hover:text-white border border-sage/30 text-sage text-sm font-semibold shadow-paper active:scale-95 transition">
+            ✓ 已掌握
+          </button>
+          <button id="fcNextBtn" type="button" class="py-3 px-2 rounded-2xl bg-cardBg hover:bg-cream border border-stoneBorder text-charcoal text-sm font-semibold shadow-paper active:scale-95 transition">
+            下一张 →
+          </button>
+        </div>
+
+        <p class="hidden md:block text-center text-xs text-warmGray">
+          快捷键：<kbd class="px-1.5 py-0.5 rounded bg-cream border border-stoneBorder">Space</kbd> 翻转 ·
+          <kbd class="px-1.5 py-0.5 rounded bg-cream border border-stoneBorder">← / →</kbd> 切卡 ·
+          <kbd class="px-1.5 py-0.5 rounded bg-cream border border-stoneBorder">R</kbd> 读单词 ·
+          <kbd class="px-1.5 py-0.5 rounded bg-cream border border-stoneBorder">E</kbd> 读例句 ·
+          <kbd class="px-1.5 py-0.5 rounded bg-cream border border-stoneBorder">M</kbd> 切换已掌握
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 模式 3：随机抽查 ================= -->
+    <section id="panel-quiz" class="hidden space-y-4">
+      <div id="quizSetupCard" class="max-w-xl mx-auto bg-cardBg rounded-3xl border border-stoneBorder p-6 sm:p-8 shadow-paper space-y-6">
+        <div class="text-center space-y-1">
+          <div class="text-3xl">🎯</div>
+          <h2 class="font-serif text-2xl font-bold text-charcoal">随机辨认抽查</h2>
+          <p class="text-sm text-warmGray">通过四选一快速检测记忆盲区，答完即看用法与例句</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-warmGray uppercase tracking-wider mb-2">题型方向</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-qmode="termToMeaning" class="quiz-mode-btn py-3 px-3 rounded-xl border text-sm font-semibold transition">看外语 → 选中文</button>
+              <button type="button" data-qmode="meaningToTerm" class="quiz-mode-btn py-3 px-3 rounded-xl border text-sm font-semibold transition">看中文 → 选外语</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-warmGray uppercase tracking-wider mb-2">抽查范围</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-qscope="all" class="quiz-scope-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">全部单词</button>
+              <button type="button" data-qscope="unmastered" class="quiz-scope-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">仅测未掌握</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-warmGray uppercase tracking-wider mb-2">题量设置</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-qcount="10" class="quiz-count-btn py-2.5 rounded-xl border text-sm font-semibold transition">10 题</button>
+              <button type="button" data-qcount="20" class="quiz-count-btn py-2.5 rounded-xl border text-sm font-semibold transition">20 题</button>
+              <button type="button" data-qcount="999" class="quiz-count-btn py-2.5 rounded-xl border text-sm font-semibold transition">全部</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="startQuizBtn" type="button" class="w-full py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white text-base font-bold shadow-sm active:scale-95 transition">
+          开始抽查
+        </button>
+      </div>
+
+      <div id="quizActiveCard" class="hidden max-w-2xl mx-auto bg-cardBg rounded-3xl border border-stoneBorder p-5 sm:p-7 shadow-card space-y-5">
+        <div class="flex items-center justify-between text-xs font-semibold text-warmGray">
+          <span>进度：<strong id="quizProgressText" class="text-charcoal">1 / 10</strong></span>
+          <span>答对：<strong id="quizScoreText" class="text-sage">0</strong></span>
+          <button id="quitQuizBtn" type="button" class="text-warmGray hover:text-terracotta underline">结束本次</button>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-cream overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div class="py-4 text-center space-y-3">
+          <div id="quizPromptBadge" class="inline-block px-3 py-1 rounded-full bg-cream text-xs font-semibold text-warmGray"></div>
+          <div id="quizPromptText" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal break-words"></div>
+          <div>
+            <button id="quizSpeakPromptBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-terracottaLight text-terracotta text-xs font-semibold">
+              🔊 听发音
+            </button>
+          </div>
+        </div>
+
+        <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div id="quizFeedbackBox" class="hidden rounded-2xl border p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div id="quizFeedbackHeadline" class="font-bold text-sm"></div>
+            <button id="quizSpeakAnswerBtn" type="button" class="px-3 py-1 rounded-lg bg-white border border-stoneBorder text-xs font-semibold text-charcoal">🔊 读单词</button>
+          </div>
+          <div id="quizFeedbackPron" class="text-xs font-mono text-terracotta"></div>
+          <div id="quizFeedbackUsage" class="text-sm text-charcoal leading-relaxed"></div>
+          <div id="quizFeedbackExampleWrap" class="rounded-xl bg-white/80 border border-stoneBorder/80 p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sage">📝 实用例句</span>
+              <button id="quizSpeakExampleBtn" type="button" class="px-2.5 py-0.5 rounded-md bg-sageLight text-sage text-xs font-semibold">🔊 读例句</button>
+            </div>
+            <p id="quizFeedbackExample" class="text-sm font-semibold text-charcoal"></p>
+            <p id="quizFeedbackExampleZh" class="text-xs text-warmGray"></p>
+          </div>
+          <button id="quizNextBtn" type="button" class="w-full py-3 rounded-xl bg-charcoal hover:bg-black text-white text-sm font-semibold active:scale-95 transition">
+            下一题 →
+          </button>
+        </div>
+      </div>
+
+      <div id="quizResultCard" class="hidden max-w-2xl mx-auto bg-cardBg rounded-3xl border border-stoneBorder p-6 sm:p-8 shadow-card space-y-6">
+        <div class="text-center space-y-2">
+          <div class="text-4xl" id="quizResultEmoji">🏆</div>
+          <h2 class="font-serif text-2xl font-bold text-charcoal">本轮抽查完成！</h2>
+          <p class="text-sm text-warmGray">
+            正确率 <strong id="quizAccuracyEl" class="text-terracotta text-lg">0%</strong>（答对 <span id="quizFinalCorrectEl">0</span> / <span id="quizFinalTotalEl">0</span> 题）
+          </p>
+        </div>
+
+        <div id="quizWrongListWrap" class="hidden space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-warmGray">需要重点巩固的错题</div>
+          <div id="quizWrongList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center">
+          <button id="quizRetryWrongBtn" type="button" class="hidden px-5 py-3 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition">
+            🔁 仅重测错题
+          </button>
+          <button id="quizRestartBtn" type="button" class="px-5 py-3 rounded-xl bg-cream hover:bg-stoneBorder/70 text-charcoal text-sm font-semibold transition">
+            再来一轮
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 弹窗 1：拍照 / 上传图片识词 ================= -->
+  <div id="scanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-cardBg rounded-3xl border border-stoneBorder shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stoneBorder flex items-center justify-between bg-paper">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-charcoal">📷 拍照 / 上传词汇表识词</h3>
+          <p class="text-xs text-warmGray">自动提取单词、音节、IPA 音标、词语用法与例句</p>
+        </div>
+        <button type="button" data-close-modal="scanModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray text-lg">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div id="scanStepUpload" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-warmGray mb-1">目标语言</label>
+              <select id="scanLangSelect" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm">
+                <option value="es-ES">西班牙语 (es-ES)</option>
+                <option value="en-US">英语 (en-US)</option>
+                <option value="ja-JP">日语 (ja-JP)</option>
+                <option value="fr-FR">法语 (fr-FR)</option>
+                <option value="de-DE">德语 (de-DE)</option>
+                <option value="ko-KR">韩语 (ko-KR)</option>
+                <option value="auto">自动识别语言</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-warmGray mb-1">词库名称（可选）</label>
+              <input id="scanDeckTitleInput" type="text" placeholder="例如：现西1 第2课词汇" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+            </div>
+          </div>
+
+          <label id="scanDropZone" class="block border-2 border-dashed border-stoneBorder hover:border-terracotta rounded-2xl p-6 text-center cursor-pointer bg-paper/60 transition">
+            <input id="scanFileInput" type="file" accept="image/*" class="hidden" />
+            <div id="scanPreviewPlaceholder" class="space-y-2">
+              <div class="text-3xl">🖼️</div>
+              <div class="text-sm font-semibold text-charcoal">点击拍照 / 从相册选图，或直接粘贴截图 (Ctrl+V)</div>
+              <p class="text-xs text-warmGray">支持教材词汇表、手写笔记、网页截图</p>
+            </div>
+            <img id="scanPreviewImg" alt="待识别图片预览" class="hidden max-h-56 mx-auto rounded-xl shadow-sm object-contain" />
+          </label>
+
+          <div id="scanLoadingState" class="hidden rounded-2xl bg-amberSoft border border-amberBorder p-4 flex items-center gap-3">
+            <div class="w-5 h-5 border-2 border-terracotta border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <div class="text-sm text-amber-900 font-medium">正在识图提取单词、注音并生成用法与例句，通常需要 5–15 秒...</div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" data-close-modal="scanModal" class="px-4 py-2.5 rounded-xl bg-cream text-charcoal text-sm font-semibold">取消</button>
+            <button id="startScanBtn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-terracotta disabled:opacity-45 hover:bg-terracottaDark text-white text-sm font-semibold transition">
+              ✨ 开始 AI 识词
+            </button>
+          </div>
+        </div>
+
+        <div id="scanStepPreview" class="hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="text-sm font-bold text-charcoal">
+              识别到 <span id="scanResultCount" class="text-terracotta">0</span> 个单词（保存前可修改或删除）
+            </div>
+            <button id="scanReuploadBtn" type="button" class="text-xs text-terracotta font-semibold underline">重新选图</button>
+          </div>
+
+          <div id="scanResultList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-stoneBorder">
+            <button id="saveScanAppendBtn" type="button" class="px-4 py-2.5 rounded-xl bg-cream hover:bg-stoneBorder/60 text-charcoal text-sm font-semibold">
+              ＋ 追加到当前词库
+            </button>
+            <button id="saveScanNewDeckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold">
+              保存为新词库
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 2：手动新增 / 编辑单张词卡 ================= -->
+  <div id="cardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-3 sm:p-5">
+    <div class="bg-cardBg rounded-3xl border border-stoneBorder shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stoneBorder flex items-center justify-between bg-paper">
+        <h3 id="cardModalTitle" class="font-serif text-lg font-bold text-charcoal">新增词卡</h3>
+        <button type="button" data-close-modal="cardModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray text-lg">✕</button>
+      </div>
+
+      <form id="cardForm" class="p-5 overflow-y-auto space-y-3.5">
+        <input type="hidden" id="editCardId" />
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-warmGray mb-1">外语单词 / 短语 *</label>
+            <input id="cardTermInput" type="text" required placeholder="例如：buenos días" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm font-semibold" />
+          </div>
+          <button id="aiFillCardBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amberSoft hover:bg-amber-100 border border-amberBorder text-amber-900 text-xs font-bold shrink-0 transition">
+            ✨ AI 帮填
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">词性</label>
+            <input id="cardPosInput" type="text" placeholder="如 n. / v. / adj." class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">分音节</label>
+            <input id="cardSyllablesInput" type="text" placeholder="如 bue·nos dí·as" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">IPA 音标</label>
+            <input id="cardIpaInput" type="text" placeholder="如 /ˈbwenos ˈdias/" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-warmGray mb-1">中文释义 *</label>
+            <input id="cardMeaningInput" type="text" required placeholder="例如：早上好" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">主题分类</label>
+            <input id="cardCategoryInput" type="text" placeholder="如 打招呼与寒暄" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">💡 词语用法与注意点</label>
+          <textarea id="cardUsageInput" rows="2" placeholder="例如：用于上午见面问候；día 为阳性名词，故用阳性复数 buenos。" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">📝 实用例句（外语）</label>
+            <input id="cardExampleInput" type="text" placeholder="例如：¡Buenos días, profesor!" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-warmGray mb-1">例句中文翻译</label>
+            <input id="cardExampleZhInput" type="text" placeholder="例如：老师，早上好！" class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-stoneBorder">
+          <button type="button" data-close-modal="cardModal" class="px-4 py-2.5 rounded-xl bg-cream text-charcoal text-sm font-semibold">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold">保存词卡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 3：新建空词库 ================= -->
+  <div id="newDeckModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4">
+    <div class="bg-cardBg rounded-3xl border border-stoneBorder shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-stoneBorder flex items-center justify-between bg-paper">
+        <h3 class="font-serif text-lg font-bold text-charcoal">新建词库</h3>
+        <button type="button" data-close-modal="newDeckModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray">✕</button>
+      </div>
+      <form id="newDeckForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">词库名称 *</label>
+          <input id="newDeckTitleInput" type="text" required placeholder="例如：现西1 第2课" class="w-full px-3 py-2.5 rounded-xl bg-paper border border-stoneBorder text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">默认朗读语言</label>
+          <select id="newDeckLangSelect" class="w-full px-3 py-2.5 rounded-xl bg-paper border border-stoneBorder text-sm">
+            <option value="es-ES">西班牙语 (es-ES)</option>
+            <option value="en-US">英语 (en-US)</option>
+            <option value="ja-JP">日语 (ja-JP)</option>
+            <option value="fr-FR">法语 (fr-FR)</option>
+            <option value="de-DE">德语 (de-DE)</option>
+            <option value="ko-KR">韩语 (ko-KR)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="newDeckModal" class="px-4 py-2 rounded-xl bg-cream text-sm font-semibold">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta text-white text-sm font-semibold">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 4：导入 / 导出备份 ================= -->
+  <div id="importExportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4">
+    <div class="bg-cardBg rounded-3xl border border-stoneBorder shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-stoneBorder flex items-center justify-between bg-paper">
+        <h3 class="font-serif text-lg font-bold text-charcoal">词库导入与导出 (JSON)</h3>
+        <button type="button" data-close-modal="importExportModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-warmGray">导出备份（可跨设备转移词库与进度）</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportCopyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cream hover:bg-stoneBorder/70 text-charcoal text-xs font-semibold">📋 复制当前词库</button>
+            <button id="exportDownloadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cream hover:bg-stoneBorder/70 text-charcoal text-xs font-semibold">⬇ 下载当前词库</button>
+            <button id="exportAllDownloadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amberSoft hover:bg-amber-100 border border-amberBorder text-amber-900 text-xs font-semibold">📦 导出全部词库</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">粘贴 JSON 导入（支持单个词库或全站备份）</label>
+          <textarea id="importJsonTextarea" rows="5" placeholder='粘贴之前导出的 JSON 内容，或词卡数组 [{"term":"hola","meaning":"你好"}]' class="w-full px-3 py-2 rounded-xl bg-paper border border-stoneBorder text-xs font-mono"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="importExportModal" class="px-4 py-2 rounded-xl bg-cream text-sm font-semibold">关闭</button>
+          <button id="confirmImportBtn" type="button" class="px-5 py-2 rounded-xl bg-terracotta text-white text-sm font-semibold">导入词库</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 5：AI 接口设置 ================= -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4">
+    <div class="bg-cardBg rounded-3xl border border-stoneBorder shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-stoneBorder flex items-center justify-between bg-paper">
+        <h3 class="font-serif text-lg font-bold text-charcoal">⚙️ AI 接口设置</h3>
+        <button type="button" data-close-modal="apiModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-warmGray leading-relaxed">
+          部署为你的个人独立网站后，只需在此填入一次自己的免费 <strong>Gemini API Key</strong>（可在 Google AI Studio 免费获取），即可永久使用「拍照识词」「AI 补全用法例句」与「AI 帮填」。密钥仅保存在你当前设备的浏览器中，不会上传给任何第三方。
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-warmGray mb-1">Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-paper border border-stoneBorder text-sm font-mono" />
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <button id="clearApiKeyBtn" type="button" class="text-xs text-warmGray hover:text-red-600 underline">清空密钥</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="apiModal" class="px-4 py-2 rounded-xl bg-cream text-sm font-semibold">取消</button>
+            <button id="saveApiKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-terracotta text-white text-sm font-semibold">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 自定义确认弹窗 ================= -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 backdrop-blur-sm p-4">
+    <div class="bg-cardBg rounded-2xl border border-stoneBorder shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <h3 id="confirmTitle" class="font-serif text-lg font-bold text-charcoal">请确认</h3>
+      <p id="confirmMessage" class="text-sm text-warmGray leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-cream text-charcoal text-sm font-semibold">取消</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-terracotta text-white text-sm font-semibold">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Toast 轻提示容器 ================= -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- ================= 应用主脚本 ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025'];
+    const BUILTIN_API_KEY = '';
+    const LOCAL_STORAGE_KEY = 'vocab_card_studio_personal_v2';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const isSandboxCloud = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+
+    // 云端运行态（仅在内置预览沙箱可用；部署为个人网站时自动切换为本地持久存储）
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeDecks = null;
+    let hasInitializedFromCloud = false;
+    let hasPendingLocalEdits = false;
+    let customApiKey = '';
+
+    // 预置示例词库：精选《现代西班牙语 1》核心高频 16 词
+    const SAMPLE_DECK = {
+      id: 'sample_es_starter_1',
+      title: '示例：现西1 核心高频 16 词',
+      lang: 'es-ES',
+      createdAt: 1700000000000,
+      cards: [
+        {
+          id: 'c_hola',
+          term: 'hola',
+          syllables: 'ho·la',
+          ipa: '/ˈola/',
+          pos: 'interj.',
+          meaning: '你好',
+          category: '打招呼与寒暄',
+          usage: '日常最常用的问候语，不分时间段。注意词首字母 h 在西班牙语中永远不发音。',
+          example: '¡Hola, Ana! ¿Cómo estás?',
+          exampleZh: '你好，安娜！你最近怎么样？',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_buenos_dias',
+          term: 'buenos días',
+          syllables: 'bue·nos dí·as',
+          ipa: '/ˈbwenos ˈdias/',
+          pos: '短语',
+          meaning: '早上好',
+          category: '打招呼与寒暄',
+          usage: '用于上午见面问候。注意 día 是阳性名词特例，因此搭配阳性复数形容词 buenos。',
+          example: '¡Buenos días, profesor!',
+          exampleZh: '老师，早上好！',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_encantado',
+          term: 'encantado, da',
+          syllables: 'en·can·ta·do / -da',
+          ipa: '/enkanˈtado/',
+          pos: 'p.p.',
+          meaning: '很高兴（认识您/你）',
+          category: '打招呼与寒暄',
+          usage: '初次见面寒暄词，按说话人自身的性别选择词尾：男生说 encantado，女生说 encantada。',
+          example: 'Me llamo Elena. — ¡Encantado de conocerte!',
+          exampleZh: '我叫艾蕾娜。——很高兴认识你！',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_mucho_gusto',
+          term: 'mucho gusto',
+          syllables: 'mu·cho gus·to',
+          ipa: '/ˈmutʃo ˈgusto/',
+          pos: '短语',
+          meaning: '很高兴认识你/您/诸位',
+          category: '打招呼与寒暄',
+          usage: '初次见面时的礼貌客套语，不受说话人性别限制，男女通用。',
+          example: 'Soy Tomás, mucho gusto.',
+          exampleZh: '我是托马斯，很高兴认识你。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_que_va',
+          term: '¡Qué va!',
+          syllables: '¡Qué va!',
+          ipa: '/ˈke ˈba/',
+          pos: '感叹语',
+          meaning: '不是！哪里！',
+          category: '打招呼与寒暄',
+          usage: '地道口语高频表达，用于轻松否认对方的猜测或自谦。注意 qu 中的 u 不发音，v 读 /b/。',
+          example: '¿Son novios? — ¡Qué va! Solo somos amigos.',
+          exampleZh: '他们是情侣吗？——哪里！我们只是朋友。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_llamarse',
+          term: 'llamarse',
+          syllables: 'lla·mar·se',
+          ipa: '/ʝaˈmaɾse/',
+          pos: 'prnl.',
+          meaning: '叫……名字',
+          category: '核心动词与变位',
+          usage: '自复动词（v.+se），陈述式现在时常用变位：me llamo（我叫）、te llamas（你叫）、se llama（他/她/您叫）。',
+          example: '¿Cómo te llamas tú?',
+          exampleZh: '你叫什么名字？',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_me_llamo',
+          term: 'me llamo',
+          syllables: 'me lla·mo',
+          ipa: '/me ˈʝamo/',
+          pos: '变位',
+          meaning: '我叫……',
+          category: '核心动词与变位',
+          usage: 'llamarse 的第一人称单数（yo）变位，自我介绍时最常用的开头，可省略主语 yo。',
+          example: 'Hola, me llamo Paco.',
+          exampleZh: '你好，我叫帕科。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_ser',
+          term: 'ser',
+          syllables: 'ser',
+          ipa: '/seɾ/',
+          pos: 'v. cop.',
+          meaning: '是',
+          category: '核心动词与变位',
+          usage: '核心不规则系动词，用来表达身份、国籍、职业或本质属性。变位：soy / eres / es / somos / son。',
+          example: 'Nosotros somos estudiantes de español.',
+          exampleZh: '我们是西班牙语学生。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_conocer',
+          term: 'conocer',
+          syllables: 'co·no·cer',
+          ipa: '/konoˈθeɾ/',
+          pos: 'tr.',
+          meaning: '认识，了解',
+          category: '核心动词与变位',
+          usage: '及物动词，可直接接人或地方（接具体人时通常加前置词 a）。注意 ce 按西班牙标准音发咬舌音 /θ/。',
+          example: 'Mucho gusto en conocerlos.',
+          exampleZh: '很高兴认识诸位。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_usted',
+          term: 'usted',
+          syllables: 'us·ted',
+          ipa: '/usˈted/',
+          pos: 'pron.',
+          meaning: '您',
+          category: '代词与冠词',
+          usage: '礼貌敬称（复数为 ustedes）。虽然语义是“您”，但语法上永远搭配第三人称单数动词变位（如 usted es / se llama）。',
+          example: '¿Cómo se llama usted?',
+          exampleZh: '请问您贵姓/怎么称呼？',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_como',
+          term: 'cómo',
+          syllables: 'có·mo',
+          ipa: '/ˈkomo/',
+          pos: 'adv.',
+          meaning: '怎么',
+          category: '疑问与虚词',
+          usage: '疑问副词，必须带重音符号（区别于表“像……一样”的 como），西语问句前后须成对使用 ¿...?。',
+          example: '¿Cómo se llama ese chico?',
+          exampleZh: '那个小伙子叫什么名字？',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_quien',
+          term: 'quién, quiénes',
+          syllables: 'quién / quié·nes',
+          ipa: '/kjen/ /ˈkjenes/',
+          pos: 'pron.',
+          meaning: '谁，哪几位',
+          category: '疑问与虚词',
+          usage: '疑问代词，有单复数之分：问一个人用 quién，问多个人用 quiénes。',
+          example: '¿Quiénes son ellas?',
+          exampleZh: '她们是谁？',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_amigo',
+          term: 'amigo, ga',
+          syllables: 'a·mi·go / -ga',
+          ipa: '/aˈmigo/',
+          pos: 'm., f.',
+          meaning: '朋友',
+          category: '人物与身份',
+          usage: '按性别变化词尾：男性朋友 amigo，女性朋友 amiga；男女混合的一群朋友用阳性复数 amigos。',
+          example: 'Susana es mi amiga china.',
+          exampleZh: '苏萨娜是我的中国朋友。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_profesor',
+          term: 'profesor, ra',
+          syllables: 'pro·fe·sor / -ra',
+          ipa: '/pɾofeˈsoɾ/',
+          pos: 'm., f.',
+          meaning: '教师，老师',
+          category: '人物与身份',
+          usage: '阳性以辅音 r 结尾，重音落在尾音节 sor；阴性直接加 -a 变成 profesora。',
+          example: 'Él es nuestro profesor de chino.',
+          exampleZh: '他是我们的中文老师。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_estudiante',
+          term: 'estudiante',
+          syllables: 'es·tu·dian·te',
+          ipa: '/estuˈdjante/',
+          pos: 'm., f.',
+          meaning: '学生',
+          category: '人物与身份',
+          usage: '阴阳同形名词，词尾不随性别改变，靠前面的冠词区分性别（el estudiante / la estudiante）。',
+          example: 'Elena es una estudiante mexicana.',
+          exampleZh: '艾蕾娜是一名墨西哥学生。',
+          lang: 'es-ES',
+          mastered: false
+        },
+        {
+          id: 'c_joven',
+          term: 'joven',
+          syllables: 'jo·ven (复数 jó·ve·nes)',
+          ipa: '/ˈxoben/',
+          pos: 'm., f.',
+          meaning: '青年人',
+          category: '人物与身份',
+          usage: '阴阳同形；变复数加 -es 时为保持原重音位置，必须补写重音符号成为 jóvenes。',
+          example: 'Los jóvenes son cubanos y chilenos.',
+          exampleZh: '那些青年人是古巴人和智利人。',
+          lang: 'es-ES',
+          mastered: false
+        }
+      ]
+    };
+
+    // 应用核心状态
+    const state = {
+      decks: [],
+      currentDeckId: '',
+      activeTab: 'overview',
+      settings: {
+        speechRate: 1.0,
+        blurChinese: false,
+        showDetails: true
+      }
+    };
+
+    // 模式局部运行态
+    let overviewSearch = '';
+    let isReadingAll = false;
+    let readAllToken = 0;
+
+    let fcFilter = 'all';
+    let flashcardQueue = [];
+    let flashcardIndex = 0;
+    let isCardFlipped = false;
+
+    let quizConfig = { mode: 'termToMeaning', scope: 'all', count: 10 };
+    let quizSession = {
+      questions: [],
+      index: 0,
+      correct: 0,
+      wrongCards: [],
+      answered: false
+    };
+
+    // 拍照识词临时态
+    let pendingScanImageBase64 = '';
+    let pendingScanMimeType = 'image/jpeg';
+    let scannedDraftCards = [];
+
+    // ================= 工具函数 =================
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCurrentDeck() {
+      return state.decks.find(d => d.id === state.currentDeckId) || state.decks[0] || null;
+    }
+
+    function getActiveApiKey() {
+      return customApiKey || BUILTIN_API_KEY;
+    }
+
+    function updateSyncBadge(text, tone = 'neutral') {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!badge) return;
+      const styles = {
+        neutral: 'bg-cream border-stoneBorder text-warmGray',
+        syncing: 'bg-terracottaLight border-terracotta/30 text-terracotta',
+        saved: 'bg-sageLight border-sage/30 text-sage',
+        error: 'bg-red-50 border-red-200 text-red-700'
+      };
+      badge.className = `px-2 py-0.5 rounded-full text-[11px] font-medium border transition ${styles[tone] || styles.neutral}`;
+      badge.textContent = text;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const toneMap = {
+        info: 'bg-charcoal text-white',
+        success: 'bg-sage text-white',
+        error: 'bg-red-600 text-white'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl text-sm font-medium shadow-lg pointer-events-auto transition-all duration-300 ${toneMap[type] || toneMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 280);
+      }, 2600);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.getElementById('confirmOkBtn').onclick = null;
+          document.getElementById('confirmCancelBtn').onclick = null;
+          resolve(result);
+        };
+        document.getElementById('confirmOkBtn').onclick = () => cleanup(true);
+        document.getElementById('confirmCancelBtn').onclick = () => cleanup(false);
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // ================= 语音朗读引擎 (Web Speech API) =================
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {
+        console.warn('停止朗读异常:', e);
+      }
+    }
+
+    function speakText(text, lang = 'es-ES', onEnd = null) {
+      const cleanText = String(text || '').replace(/\([^)]*\)/g, '').trim();
+      if (!cleanText) {
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        if (!('speechSynthesis' in window) || !window.speechSynthesis) {
+          showToast('当前浏览器暂不支持语音朗读', 'error');
+          if (onEnd) onEnd();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        const targetLang = lang || getCurrentDeck()?.lang || 'es-ES';
+        utter.lang = targetLang;
+        utter.rate = state.settings.speechRate || 1.0;
+
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        if (voices.length > 0) {
+          const shortPrefix = targetLang.split('-')[0].toLowerCase();
+          const matched = voices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase())
+            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(shortPrefix));
+          if (matched) utter.voice = matched;
+        }
+
+        utter.onend = () => { if (onEnd) onEnd(); };
+        utter.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('语音朗读异常:', e);
+        if (onEnd) onEnd();
+      }
+    }
+
+    // ================= 双模数据持久化（个人网站 localStorage + 预览云端 Firestore） =================
+    function normalizeCard(c, fallbackLang = 'es-ES') {
+      return {
+        id: c.id || uid('card'),
+        term: (c.term || c.word || '').trim(),
+        syllables: (c.syllables || '').trim(),
+        ipa: (c.ipa || '').trim(),
+        pos: (c.pos || '').trim(),
+        meaning: (c.meaning || '').trim(),
+        category: (c.category || '未分类').trim(),
+        usage: (c.usage || c.hint || '').trim(),
+        example: (c.example || '').trim(),
+        exampleZh: (c.exampleZh || '').trim(),
+        lang: (c.lang || fallbackLang).trim(),
+        mastered: Boolean(c.mastered)
+      };
+    }
+
+    function serializeDeck(deck) {
+      return {
+        id: deck.id,
+        title: (deck.title || '未命名词库').trim(),
+        lang: (deck.lang || 'es-ES').trim(),
+        createdAt: Number(deck.createdAt) || Date.now(),
+        updatedAt: Date.now(),
+        cards: (deck.cards || []).map(c => normalizeCard(c, deck.lang || 'es-ES'))
+      };
+    }
+
+    function loadLocalSnapshot() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+          state.decks = parsed.decks.map(d => ({
+            id: d.id || uid('deck'),
+            title: d.title || '未命名词库',
+            lang: d.lang || 'es-ES',
+            createdAt: Number(d.createdAt) || 0,
+            cards: Array.isArray(d.cards) ? d.cards.map(c => normalizeCard(c, d.lang || 'es-ES')) : []
+          }));
+        }
+        if (parsed.currentDeckId && state.decks.some(d => d.id === parsed.currentDeckId)) {
+          state.currentDeckId = parsed.currentDeckId;
+        }
+        if (parsed.settings) {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+        if (typeof parsed.apiKey === 'string') {
+          customApiKey = parsed.apiKey;
+        }
+        return true;
+      } catch (err) {
+        console.warn('读取本地存储跳过:', err);
+        return false;
+      }
+    }
+
+    function saveLocalSnapshot() {
+      try {
+        const payload = {
+          decks: state.decks.map(serializeDeck),
+          currentDeckId: state.currentDeckId,
+          settings: state.settings,
+          apiKey: customApiKey || '',
+          updatedAt: Date.now()
+        };
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        if (!isSandboxCloud) {
+          updateSyncBadge('💾 已本地自动保存', 'saved');
+        }
+        return true;
+      } catch (err) {
+        console.warn('本地保存失败:', err);
+        if (!isSandboxCloud) {
+          updateSyncBadge('⚠️ 本地存储受限', 'error');
+        }
+        return false;
+      }
+    }
+
+    async function saveDeckToCloud(deck) {
+      if (!deck || !isSandboxCloud) return;
+      if (!db || !currentUser) {
+        hasPendingLocalEdits = true;
+        return;
+      }
+      updateSyncBadge('⏳ 保存中...', 'syncing');
+      try {
+        const deckRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'decks', deck.id);
+        await setDoc(deckRef, serializeDeck(deck));
+        updateSyncBadge('☁️ 已自动保存', 'saved');
+      } catch (err) {
+        console.error('云端保存词库失败:', err);
+        updateSyncBadge('⚠️ 云端同步异常', 'error');
+      }
+    }
+
+    async function deleteDeckFromCloud(deckId) {
+      if (!db || !currentUser || !deckId || !isSandboxCloud) return;
+      updateSyncBadge('⏳ 保存中...', 'syncing');
+      try {
+        const deckRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'decks', deckId);
+        await deleteDoc(deckRef);
+        updateSyncBadge('☁️ 已自动保存', 'saved');
+      } catch (err) {
+        console.error('云端删除词库失败:', err);
+        updateSyncBadge('⚠️ 删除同步失败', 'error');
+      }
+    }
+
+    async function savePreferencesToCloud() {
+      saveLocalSnapshot();
+      if (!db || !currentUser || !isSandboxCloud) return;
+      try {
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
+        await setDoc(prefRef, {
+          currentDeckId: state.currentDeckId || '',
+          settings: state.settings,
+          apiKey: customApiKey || '',
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('偏好设置云端同步失败:', err);
+      }
+    }
+
+    function saveState(targetDeck = null) {
+      saveLocalSnapshot();
+      if (isSandboxCloud) {
+        const deckToSave = targetDeck || getCurrentDeck();
+        if (deckToSave) {
+          saveDeckToCloud(deckToSave);
+        }
+        savePreferencesToCloud();
+      }
+    }
+
+    async function initCloudStorage() {
+      // 独立个人网站模式：直接使用浏览器本地永久存储
+      if (!isSandboxCloud) {
+        const ok = saveLocalSnapshot();
+        updateSyncBadge(ok ? '💾 已本地自动保存' : '⚠️ 隐私模式不保存', ok ? 'saved' : 'error');
+        return;
+      }
+
+      updateSyncBadge('⏳ 连接云端...', 'syncing');
+      try {
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        let cred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+        currentUser = cred?.user || auth.currentUser;
+        if (!currentUser) {
+          updateSyncBadge('💾 本地保存模式', 'saved');
+          return;
+        }
+
+        if (hasPendingLocalEdits) {
+          hasPendingLocalEdits = false;
+          for (const d of state.decks) {
+            await saveDeckToCloud(d);
+          }
+          await savePreferencesToCloud();
+        }
+
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
+        try {
+          const prefSnap = await getDoc(prefRef);
+          if (prefSnap.exists()) {
+            const prefData = prefSnap.data() || {};
+            if (prefData.settings) {
+              state.settings = { ...state.settings, ...prefData.settings };
+            }
+            if (prefData.currentDeckId) {
+              state.currentDeckId = prefData.currentDeckId;
+            }
+            if (typeof prefData.apiKey === 'string' && prefData.apiKey) {
+              customApiKey = prefData.apiKey;
+            }
+          }
+        } catch (prefErr) {
+          console.warn('读取偏好跳过:', prefErr);
+        }
+
+        const decksCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'decks');
+        if (unsubscribeDecks) unsubscribeDecks();
+
+        unsubscribeDecks = onSnapshot(
+          decksCol,
+          async (snapshot) => {
+            if (snapshot.empty) {
+              if (!hasInitializedFromCloud) {
+                hasInitializedFromCloud = true;
+                const seedDeck = JSON.parse(JSON.stringify(SAMPLE_DECK));
+                state.decks = [seedDeck];
+                state.currentDeckId = seedDeck.id;
+                saveLocalSnapshot();
+                await saveDeckToCloud(seedDeck);
+                await savePreferencesToCloud();
+                renderAll();
+              }
+              updateSyncBadge('☁️ 已自动保存', 'saved');
+              return;
+            }
+
+            const loadedDecks = [];
+            snapshot.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (!d) return;
+              loadedDecks.push({
+                id: docSnap.id,
+                title: d.title || '未命名词库',
+                lang: d.lang || 'es-ES',
+                createdAt: Number(d.createdAt) || 0,
+                cards: Array.isArray(d.cards) ? d.cards.map(c => normalizeCard(c, d.lang || 'es-ES')) : []
+              });
+            });
+
+            loadedDecks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (loadedDecks.length > 0) {
+              state.decks = loadedDecks;
+              const stillExists = state.decks.some(d => d.id === state.currentDeckId);
+              if (!stillExists) {
+                state.currentDeckId = state.decks[0].id;
+              }
+              saveLocalSnapshot();
+            }
+
+            if (!hasInitializedFromCloud) {
+              hasInitializedFromCloud = true;
+              renderAll();
+            } else {
+              renderDeckHeader();
+              if (state.activeTab === 'overview') {
+                renderOverview();
+              } else if (state.activeTab === 'flashcards') {
+                syncFlashcardQueueReferences();
+                renderFlashcard();
+              }
+            }
+            updateSyncBadge('☁️ 已自动保存', 'saved');
+          },
+          (error) => {
+            console.error('监听云端词库失败:', error);
+            updateSyncBadge('💾 本地保存中', 'saved');
+          }
+        );
+      } catch (err) {
+        console.error('云端存储初始化失败:', err);
+        updateSyncBadge('💾 本地保存中', 'saved');
+      }
+    }
+
+    // ================= 顶部状态与 Tab 渲染 =================
+    function renderDeckHeader() {
+      const select = document.getElementById('deckSelect');
+      const deck = getCurrentDeck();
+
+      select.innerHTML = state.decks.map(d =>
+        `<option value="${escapeHtml(d.id)}" ${d.id === deck?.id ? 'selected' : ''}>${escapeHtml(d.title)} (${d.cards.length}词)</option>`
+      ).join('');
+
+      const total = deck ? deck.cards.length : 0;
+      const mastered = deck ? deck.cards.filter(c => c.mastered).length : 0;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('masteredCountEl').textContent = mastered;
+      document.getElementById('totalCountEl').textContent = total;
+      document.getElementById('masteredPercentEl').textContent = `${pct}%`;
+      document.getElementById('masteredBarEl').style.width = `${pct}%`;
+
+      const normalBtn = document.getElementById('speedNormalBtn');
+      const slowBtn = document.getElementById('speedSlowBtn');
+      const isSlow = state.settings.speechRate < 0.9;
+      normalBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${!isSlow ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
+      slowBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${isSlow ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition ${
+          active ? 'bg-white text-terracotta shadow-sm' : 'text-warmGray hover:text-charcoal'
+        }`;
+      });
+
+      document.getElementById('panel-overview').classList.toggle('hidden', state.activeTab !== 'overview');
+      document.getElementById('panel-flashcards').classList.toggle('hidden', state.activeTab !== 'flashcards');
+      document.getElementById('panel-quiz').classList.toggle('hidden', state.activeTab !== 'quiz');
+    }
+
+    // ================= 模式 1：先顺一遍渲染 =================
+    function renderOverview() {
+      const container = document.getElementById('overviewListContainer');
+      const deck = getCurrentDeck();
+
+      const blurBtn = document.getElementById('toggleBlurBtn');
+      blurBtn.innerHTML = state.settings.blurChinese
+        ? '<span>👁️</span><span>显示中文释义</span>'
+        : '<span>🙈</span><span>隐藏中文自测</span>';
+      blurBtn.className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-medium transition ${
+        state.settings.blurChinese
+          ? 'bg-charcoal text-white border-charcoal'
+          : 'bg-paper hover:bg-cream border-stoneBorder text-charcoal'
+      }`;
+
+      const detailsBtn = document.getElementById('toggleDetailsBtn');
+      detailsBtn.innerHTML = state.settings.showDetails
+        ? '<span>📝</span><span>收起用法例句</span>'
+        : '<span>📝</span><span>展开用法例句</span>';
+
+      if (!deck || deck.cards.length === 0) {
+        container.innerHTML = `
+          <div class="bg-cardBg rounded-2xl border border-stoneBorder p-10 text-center space-y-3">
+            <div class="text-4xl">📒</div>
+            <p class="font-serif text-lg font-bold text-charcoal">当前词库还没有词卡</p>
+            <p class="text-sm text-warmGray">点击右上角「拍照识词」或「手动添词」开始录入吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      const keyword = overviewSearch.trim().toLowerCase();
+      const filtered = deck.cards.filter(c => {
+        if (!keyword) return true;
+        return [c.term, c.meaning, c.category, c.usage, c.example, c.exampleZh]
+          .some(v => (v || '').toLowerCase().includes(keyword));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-cardBg rounded-2xl border border-stoneBorder p-8 text-center text-sm text-warmGray">
+            没有找到包含「${escapeHtml(overviewSearch)}」的单词
+          </div>
+        `;
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach(card => {
+        const cat = card.category || '未分类';
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(card);
+      });
+
+      const blurClass = state.settings.blurChinese ? 'blur-masked' : '';
+
+      let html = '';
+      for (const [category, cards] of groups.entries()) {
+        html += `
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2 px-1">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              <h3 class="font-serif text-base font-bold text-charcoal">${escapeHtml(category)}</h3>
+              <span class="text-xs text-warmGray">(${cards.length})</span>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+              ${cards.map(c => {
+                const pronParts = [c.syllables, c.ipa].filter(Boolean).join('  ');
+                const hasDetails = c.usage || c.example;
+                return `
+                  <article data-card-row="${escapeHtml(c.id)}" class="bg-cardBg rounded-2xl border border-stoneBorder p-4 shadow-paper transition">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div class="flex items-start gap-3 flex-1 min-w-0">
+                        <button type="button" data-action="speak-term" data-id="${escapeHtml(c.id)}" class="mt-0.5 w-10 h-10 rounded-xl bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta flex items-center justify-center shrink-0 active:scale-95 transition" title="朗读单词">
+                          🔊
+                        </button>
+                        <div class="min-w-0 flex-1 space-y-1">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-serif text-xl font-bold text-charcoal break-words">${escapeHtml(c.term)}</span>
+                            ${c.pos ? `<span class="px-2 py-0.5 rounded-md bg-cream text-warmGray text-xs font-medium">${escapeHtml(c.pos)}</span>` : ''}
+                            ${pronParts ? `<span class="text-xs font-mono text-terracotta">${escapeHtml(pronParts)}</span>` : ''}
+                          </div>
+                          <div class="text-base font-medium text-charcoal ${blurClass}" data-action="toggle-reveal" title="${state.settings.blurChinese ? '点击显示释义' : ''}">
+                            ${escapeHtml(c.meaning)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 self-end sm:self-start shrink-0">
+                        <button type="button" data-action="toggle-mastered" data-id="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                          c.mastered
+                            ? 'bg-sageLight border-sage/30 text-sage'
+                            : 'bg-paper border-stoneBorder text-warmGray hover:text-charcoal'
+                        }">
+                          ${c.mastered ? '✓ 已掌握' : '标记掌握'}
+                        </button>
+                        <button type="button" data-action="edit-card" data-id="${escapeHtml(c.id)}" class="p-2 rounded-xl bg-paper hover:bg-cream border border-stoneBorder text-xs text-warmGray" title="编辑">✏️</button>
+                        <button type="button" data-action="delete-card" data-id="${escapeHtml(c.id)}" class="p-2 rounded-xl bg-paper hover:bg-red-50 border border-stoneBorder text-xs text-warmGray hover:text-red-600" title="删除">🗑</button>
+                      </div>
+                    </div>
+
+                    ${state.settings.showDetails && hasDetails ? `
+                      <div class="mt-3 pt-3 border-t border-stoneBorder/60 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${c.usage ? `
+                          <div class="rounded-xl bg-amberSoft/80 border border-amberBorder/70 p-3 space-y-1">
+                            <div class="text-[11px] font-bold text-amber-900">💡 词语用法</div>
+                            <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(c.usage)}</p>
+                          </div>
+                        ` : ''}
+                        ${c.example ? `
+                          <div class="rounded-xl bg-paper border border-stoneBorder/80 p-3 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-[11px] font-bold text-sage">📝 实用例句</span>
+                              <button type="button" data-action="speak-example" data-id="${escapeHtml(c.id)}" class="px-2 py-0.5 rounded-md bg-sageLight hover:bg-sage hover:text-white text-sage text-[11px] font-semibold transition">🔊 读例句</button>
+                            </div>
+                            <p class="text-xs font-semibold text-charcoal leading-relaxed">${escapeHtml(c.example)}</p>
+                            ${c.exampleZh ? `<p class="text-xs text-warmGray leading-relaxed ${blurClass}" data-action="toggle-reveal">${escapeHtml(c.exampleZh)}</p>` : ''}
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function stopReadAll() {
+      isReadingAll = false;
+      readAllToken++;
+      stopSpeech();
+      document.querySelectorAll('.reading-highlight').forEach(el => el.classList.remove('reading-highlight'));
+      const btn = document.getElementById('readAllBtn');
+      if (btn) {
+        btn.innerHTML = '<span>▶</span><span>顺序领读全部</span>';
+      }
+    }
+
+    function startReadAll() {
+      const deck = getCurrentDeck();
+      if (!deck || deck.cards.length === 0) return;
+      if (isReadingAll) {
+        stopReadAll();
+        return;
+      }
+
+      isReadingAll = true;
+      const myToken = ++readAllToken;
+      const btn = document.getElementById('readAllBtn');
+      btn.innerHTML = '<span>⏹</span><span>停止领读</span>';
+
+      const cards = [...deck.cards];
+      let idx = 0;
+
+      const step = () => {
+        if (!isReadingAll || myToken !== readAllToken) return;
+        if (idx >= cards.length) {
+          stopReadAll();
+          showToast('全部单词领读完成！', 'success');
+          return;
+        }
+        const card = cards[idx];
+        document.querySelectorAll('.reading-highlight').forEach(el => el.classList.remove('reading-highlight'));
+        const row = document.querySelector(`[data-card-row="${CSS.escape(card.id)}"]`);
+        if (row) {
+          row.classList.add('reading-highlight');
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        speakText(card.term, card.lang || deck.lang, () => {
+          if (!isReadingAll || myToken !== readAllToken) return;
+          idx++;
+          setTimeout(step, 550);
+        });
+      };
+      step();
+    }
+
+    // ================= 模式 2：抽认卡辨认 =================
+    function rebuildFlashcardQueue(shuffle = false) {
+      const deck = getCurrentDeck();
+      if (!deck) {
+        flashcardQueue = [];
+        flashcardIndex = 0;
+        return;
+      }
+      let list = fcFilter === 'unmastered'
+        ? deck.cards.filter(c => !c.mastered)
+        : [...deck.cards];
+
+      if (shuffle) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      flashcardQueue = list;
+      flashcardIndex = 0;
+      isCardFlipped = false;
+    }
+
+    function syncFlashcardQueueReferences() {
+      const deck = getCurrentDeck();
+      if (!deck) {
+        flashcardQueue = [];
+        return;
+      }
+      const cardMap = new Map(deck.cards.map(c => [c.id, c]));
+      const updated = flashcardQueue.map(c => cardMap.get(c.id)).filter(Boolean);
+      if (updated.length > 0) {
+        flashcardQueue = updated;
+        if (flashcardIndex >= flashcardQueue.length) {
+          flashcardIndex = Math.max(0, flashcardQueue.length - 1);
+        }
+      } else {
+        rebuildFlashcardQueue(false);
+      }
+    }
+
+    function renderFlashcard() {
+      const allBtn = document.getElementById('fcFilterAllBtn');
+      const unmBtn = document.getElementById('fcFilterUnmasteredBtn');
+      allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${fcFilter === 'all' ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
+      unmBtn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${fcFilter === 'unmastered' ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
+
+      const total = flashcardQueue.length;
+      document.getElementById('fcTotalNum').textContent = total;
+      document.getElementById('fcCurrentNum').textContent = total > 0 ? flashcardIndex + 1 : 0;
+
+      const stage = document.getElementById('fcStage');
+      const empty = document.getElementById('fcEmptyState');
+
+      if (total === 0) {
+        stage.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      const card = flashcardQueue[flashcardIndex];
+      const inner = document.getElementById('fcCardInner');
+      inner.classList.toggle('is-flipped', isCardFlipped);
+
+      document.getElementById('fcFrontCategory').textContent = card.category || '未分类';
+      const badge = document.getElementById('fcFrontMasteredBadge');
+      badge.textContent = card.mastered ? '✓ 已掌握' : '待掌握';
+      badge.className = `px-3 py-1 rounded-full text-xs font-semibold ${card.mastered ? 'bg-sageLight text-sage' : 'bg-cream text-warmGray'}`;
+      document.getElementById('fcFrontTerm').textContent = card.term;
+      document.getElementById('fcFrontPos').textContent = card.pos || '';
+
+      document.getElementById('fcBackTerm').textContent = card.term;
+      document.getElementById('fcBackPos').textContent = card.pos || '';
+      document.getElementById('fcBackPos').classList.toggle('hidden', !card.pos);
+      document.getElementById('fcBackPron').textContent = [card.syllables, card.ipa].filter(Boolean).join('   ');
+      document.getElementById('fcBackMeaning').textContent = card.meaning;
+
+      const usageWrap = document.getElementById('fcBackUsageWrap');
+      if (card.usage) {
+        usageWrap.classList.remove('hidden');
+        document.getElementById('fcBackUsage').textContent = card.usage;
+      } else {
+        usageWrap.classList.add('hidden');
+      }
+
+      const exampleWrap = document.getElementById('fcBackExampleWrap');
+      if (card.example) {
+        exampleWrap.classList.remove('hidden');
+        document.getElementById('fcBackExample').textContent = card.example;
+        document.getElementById('fcBackExampleZh').textContent = card.exampleZh || '';
+      } else {
+        exampleWrap.classList.add('hidden');
+      }
+    }
+
+    function stepFlashcard(delta) {
+      if (flashcardQueue.length === 0) return;
+      isCardFlipped = false;
+      flashcardIndex = (flashcardIndex + delta + flashcardQueue.length) % flashcardQueue.length;
+      renderFlashcard();
+    }
+
+    function markCurrentFlashcard(isKnown) {
+      const deck = getCurrentDeck();
+      const card = flashcardQueue[flashcardIndex];
+      if (!deck || !card) return;
+
+      const target = deck.cards.find(c => c.id === card.id);
+      if (target) {
+        target.mastered = isKnown;
+        card.mastered = isKnown;
+      }
+      saveState(deck);
+      renderDeckHeader();
+
+      if (fcFilter === 'unmastered' && isKnown) {
+        flashcardQueue.splice(flashcardIndex, 1);
+        if (flashcardIndex >= flashcardQueue.length) {
+          flashcardIndex = Math.max(0, flashcardQueue.length - 1);
+        }
+        isCardFlipped = false;
+        renderFlashcard();
+      } else {
+        stepFlashcard(1);
+      }
+    }
+
+    // ================= 模式 3：随机抽查 =================
+    function renderQuizSetup() {
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        const active = btn.dataset.qmode === quizConfig.mode;
+        btn.className = `quiz-mode-btn py-3 px-3 rounded-xl border text-sm font-semibold transition ${
+          active ? 'bg-terracottaLight border-terracotta text-terracotta' : 'bg-paper border-stoneBorder text-charcoal'
+        }`;
+      });
+      document.querySelectorAll('.quiz-scope-btn').forEach(btn => {
+        const active = btn.dataset.qscope === quizConfig.scope;
+        btn.className = `quiz-scope-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition ${
+          active ? 'bg-terracottaLight border-terracotta text-terracotta' : 'bg-paper border-stoneBorder text-charcoal'
+        }`;
+      });
+      document.querySelectorAll('.quiz-count-btn').forEach(btn => {
+        const active = Number(btn.dataset.qcount) === quizConfig.count;
+        btn.className = `quiz-count-btn py-2.5 rounded-xl border text-sm font-semibold transition ${
+          active ? 'bg-terracottaLight border-terracotta text-terracotta' : 'bg-paper border-stoneBorder text-charcoal'
+        }`;
+      });
+    }
+
+    function startQuiz(customCards = null) {
+      const deck = getCurrentDeck();
+      if (!deck || deck.cards.length < 2) {
+        showToast('当前词库至少需要 2 个单词才能开始抽查', 'error');
+        return;
+      }
+
+      let pool = customCards
+        ? [...customCards]
+        : (quizConfig.scope === 'unmastered' ? deck.cards.filter(c => !c.mastered) : [...deck.cards]);
+
+      if (pool.length === 0) {
+        showToast('当前筛选范围内没有未掌握的单词，已自动切换为全部单词', 'info');
+        pool = [...deck.cards];
+      }
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const selected = customCards ? pool : pool.slice(0, Math.min(quizConfig.count, pool.length));
+
+      quizSession = {
+        questions: selected,
+        index: 0,
+        correct: 0,
+        wrongCards: [],
+        answered: false
+      };
+
+      document.getElementById('quizSetupCard').classList.add('hidden');
+      document.getElementById('quizResultCard').classList.add('hidden');
+      document.getElementById('quizActiveCard').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const deck = getCurrentDeck();
+      const total = quizSession.questions.length;
+      const card = quizSession.questions[quizSession.index];
+      quizSession.answered = false;
+
+      document.getElementById('quizProgressText').textContent = `${quizSession.index + 1} / ${total}`;
+      document.getElementById('quizScoreText').textContent = quizSession.correct;
+      document.getElementById('quizProgressBar').style.width = `${Math.round(((quizSession.index + 1) / total) * 100)}%`;
+
+      const isTermToMeaning = quizConfig.mode === 'termToMeaning';
+      document.getElementById('quizPromptBadge').textContent = isTermToMeaning ? '选出正确的中文释义' : '选出对应的外语单词';
+      document.getElementById('quizPromptText').textContent = isTermToMeaning ? card.term : card.meaning;
+
+      const speakPromptBtn = document.getElementById('quizSpeakPromptBtn');
+      speakPromptBtn.classList.toggle('hidden', !isTermToMeaning);
+      speakPromptBtn.onclick = () => speakText(card.term, card.lang || deck.lang);
+
+      const distractors = deck.cards
+        .filter(c => c.id !== card.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [card, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optsContainer = document.getElementById('quizOptionsContainer');
+      optsContainer.innerHTML = options.map((opt, idx) => `
+        <button type="button" data-opt-id="${escapeHtml(opt.id)}" class="quiz-opt-btn text-left p-4 rounded-2xl border-2 border-stoneBorder bg-paper hover:bg-cream text-charcoal font-semibold text-sm sm:text-base transition active:scale-[0.99]">
+          <span class="inline-block w-6 text-xs text-warmGray font-mono">${String.fromCharCode(65 + idx)}.</span>
+          <span>${escapeHtml(isTermToMeaning ? opt.meaning : opt.term)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      optsContainer.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleQuizAnswer(btn.dataset.optId));
+      });
+    }
+
+    function handleQuizAnswer(chosenId) {
+      if (quizSession.answered) return;
+      quizSession.answered = true;
+
+      const deck = getCurrentDeck();
+      const card = quizSession.questions[quizSession.index];
+      const isCorrect = chosenId === card.id;
+
+      if (isCorrect) {
+        quizSession.correct++;
+      } else {
+        quizSession.wrongCards.push(card);
+      }
+      document.getElementById('quizScoreText').textContent = quizSession.correct;
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        const oid = btn.dataset.optId;
+        if (oid === card.id) {
+          btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-sage bg-sageLight text-sage font-bold text-sm sm:text-base';
+        } else if (oid === chosenId && !isCorrect) {
+          btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-red-400 bg-red-50 text-red-700 font-semibold text-sm sm:text-base';
+        } else {
+          btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-stoneBorder/50 bg-paper/50 text-warmGray text-sm sm:text-base opacity-60';
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl border p-4 space-y-3 ${isCorrect ? 'bg-sageLight/60 border-sage/30' : 'bg-terracottaLight/70 border-terracotta/30'}`;
+
+      document.getElementById('quizFeedbackHeadline').textContent = isCorrect
+        ? `✅ 回答正确！${card.term} = ${card.meaning}`
+        : `❌ 正确答案：${card.term} = ${card.meaning}`;
+      document.getElementById('quizFeedbackHeadline').className = `font-bold text-sm ${isCorrect ? 'text-sage' : 'text-terracotta'}`;
+
+      document.getElementById('quizFeedbackPron').textContent = [card.pos, card.syllables, card.ipa].filter(Boolean).join('  ');
+      document.getElementById('quizFeedbackUsage').textContent = card.usage ? `💡 用法：${card.usage}` : '';
+      document.getElementById('quizFeedbackUsage').classList.toggle('hidden', !card.usage);
+
+      const exWrap = document.getElementById('quizFeedbackExampleWrap');
+      if (card.example) {
+        exWrap.classList.remove('hidden');
+        document.getElementById('quizFeedbackExample').textContent = card.example;
+        document.getElementById('quizFeedbackExampleZh').textContent = card.exampleZh || '';
+        document.getElementById('quizSpeakExampleBtn').onclick = () => speakText(card.example, card.lang || deck.lang);
+      } else {
+        exWrap.classList.add('hidden');
+      }
+
+      document.getElementById('quizSpeakAnswerBtn').onclick = () => speakText(card.term, card.lang || deck.lang);
+      document.getElementById('quizNextBtn').textContent =
+        quizSession.index + 1 >= quizSession.questions.length ? '查看抽查成绩' : '下一题 →';
+    }
+
+    function showQuizResults() {
+      document.getElementById('quizActiveCard').classList.add('hidden');
+      document.getElementById('quizResultCard').classList.remove('hidden');
+
+      const total = quizSession.questions.length;
+      const pct = total > 0 ? Math.round((quizSession.correct / total) * 100) : 0;
+
+      document.getElementById('quizAccuracyEl').textContent = `${pct}%`;
+      document.getElementById('quizFinalCorrectEl').textContent = quizSession.correct;
+      document.getElementById('quizFinalTotalEl').textContent = total;
+      document.getElementById('quizResultEmoji').textContent = pct >= 90 ? '🏆' : pct >= 70 ? '👏' : '💪';
+
+      const wrongWrap = document.getElementById('quizWrongListWrap');
+      const retryBtn = document.getElementById('quizRetryWrongBtn');
+      if (quizSession.wrongCards.length > 0) {
+        wrongWrap.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        document.getElementById('quizWrongList').innerHTML = quizSession.wrongCards.map(c => `
+          <div class="rounded-xl bg-paper border border-stoneBorder p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-charcoal text-sm">${escapeHtml(c.term)} <span class="font-normal text-warmGray ml-1">${escapeHtml(c.meaning)}</span></div>
+              ${c.usage ? `<div class="text-xs text-warmGray mt-0.5">${escapeHtml(c.usage)}</div>` : ''}
+            </div>
+            <button type="button" data-wrong-speak="${escapeHtml(c.term)}" class="px-2.5 py-1.5 rounded-lg bg-terracottaLight text-terracotta text-xs font-semibold shrink-0">🔊</button>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('[data-wrong-speak]').forEach(btn => {
+          btn.onclick = () => speakText(btn.dataset.wrongSpeak, getCurrentDeck()?.lang);
+        });
+      } else {
+        wrongWrap.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+      }
+    }
+
+    // ================= Gemini AI 调用（识词 / 补全用法与例句） =================
+    async function callGeminiJSON(parts) {
+      const apiKey = getActiveApiKey();
+      if (!apiKey && !isSandboxCloud) {
+        document.getElementById('apiKeyInput').value = '';
+        openModal('apiModal');
+        throw new Error('请先在设置中填入你的免费 Gemini API Key，即可启用拍照识词与 AI 补全');
+      }
+
+      let lastError = null;
+      for (const model of GEMINI_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.2
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          }
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          return JSON.parse(cleaned);
+        } catch (err) {
+          lastError = err;
+          console.warn(`模型 ${model} 请求失败，尝试备用模型:`, err);
+        }
+      }
+      throw lastError || new Error('AI 请求失败，请检查网络或点击右上角 ⚙️ 核对 Gemini API Key');
+    }
+
+    function compressImageFile(file, maxSide = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析图片失败'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg'
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSelectedImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('请选择有效的图片文件', 'error');
+        return;
+      }
+      try {
+        const compressed = await compressImageFile(file);
+        pendingScanImageBase64 = compressed.base64;
+        pendingScanMimeType = compressed.mimeType;
+        document.getElementById('scanPreviewPlaceholder').classList.add('hidden');
+        const previewImg = document.getElementById('scanPreviewImg');
+        previewImg.src = compressed.dataUrl;
+        previewImg.classList.remove('hidden');
+        document.getElementById('startScanBtn').disabled = false;
+      } catch (e) {
+        showToast(e.message || '图片处理失败', 'error');
+      }
+    }
+
+    function renderScanDraftList() {
+      document.getElementById('scanResultCount').textContent = scannedDraftCards.length;
+      const listEl = document.getElementById('scanResultList');
+      listEl.innerHTML = scannedDraftCards.map((c, idx) => `
+        <div class="rounded-2xl bg-paper border border-stoneBorder p-3 space-y-2" data-draft-idx="${idx}">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${escapeHtml(c.term)}" data-draft-field="term" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-stoneBorder text-sm font-bold" placeholder="单词" />
+            <input type="text" value="${escapeHtml(c.meaning)}" data-draft-field="meaning" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-stoneBorder text-sm" placeholder="中文释义" />
+            <button type="button" data-draft-remove="${idx}" class="px-2 py-1.5 rounded-lg hover:bg-red-50 text-warmGray hover:text-red-600 text-xs">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(c.ipa)}" data-draft-field="ipa" class="px-2.5 py-1 rounded-lg bg-white border border-stoneBorder text-xs font-mono" placeholder="IPA 音标" />
+            <input type="text" value="${escapeHtml(c.category)}" data-draft-field="category" class="px-2.5 py-1 rounded-lg bg-white border border-stoneBorder text-xs" placeholder="分类" />
+          </div>
+          <input type="text" value="${escapeHtml(c.usage)}" data-draft-field="usage" class="w-full px-2.5 py-1 rounded-lg bg-white border border-stoneBorder text-xs" placeholder="💡 词语用法" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(c.example)}" data-draft-field="example" class="px-2.5 py-1 rounded-lg bg-white border border-stoneBorder text-xs" placeholder="📝 实用例句" />
+            <input type="text" value="${escapeHtml(c.exampleZh)}" data-draft-field="exampleZh" class="px-2.5 py-1 rounded-lg bg-white border border-stoneBorder text-xs" placeholder="例句中文翻译" />
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-draft-idx]').forEach(box => {
+        const idx = Number(box.dataset.draftIdx);
+        box.querySelectorAll('[data-draft-field]').forEach(input => {
+          input.addEventListener('input', () => {
+            scannedDraftCards[idx][input.dataset.draftField] = input.value;
+          });
+        });
+      });
+      listEl.querySelectorAll('[data-draft-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          scannedDraftCards.splice(Number(btn.dataset.draftRemove), 1);
+          renderScanDraftList();
+        });
+      });
+    }
+
+    async function runImageScan() {
+      if (!pendingScanImageBase64) return;
+      const langChoice = document.getElementById('scanLangSelect').value;
+      const loadingEl = document.getElementById('scanLoadingState');
+      const startBtn = document.getElementById('startScanBtn');
+      loadingEl.classList.remove('hidden');
+      startBtn.disabled = true;
+
+      try {
+        const prompt = `你是一位专业外语教材词卡整理助手。请识别图片中的所有外语词汇表词条，去重并整理为严格 JSON 对象，格式如下：
+{
+  "suggestedTitle": "简短词库标题（中文）",
+  "detectedLang": "BCP-47语言代码如 es-ES / en-US / ja-JP",
+  "cards": [
+    {
+      "term": "外语单词或短语",
+      "syllables": "分音节划分（如 ho·la）",
+      "ipa": "标准国际音标（如 /ˈola/）",
+      "pos": "词性简写（如 n. / v. / adj.）",
+      "meaning": "简洁准确的中文释义",
+      "category": "按语义归类的简短中文主题名",
+      "usage": "1-2句简洁实用的词语用法、语法或发音注意点（中文）",
+      "example": "一句自然地道的该词实用例句（目标外语）",
+      "exampleZh": "例句的中文翻译"
+    }
+  ]
+}
+目标语言提示：${langChoice === 'auto' ? '请根据图片自动判断' : langChoice}。务必提取完整，不遗漏单词。`;
+
+        const result = await callGeminiJSON([
+          { text: prompt },
+          { inlineData: { mimeType: pendingScanMimeType, data: pendingScanImageBase64 } }
+        ]);
+
+        const lang = langChoice === 'auto' ? (result.detectedLang || 'es-ES') : langChoice;
+        const rawCards = Array.isArray(result.cards) ? result.cards : [];
+        if (rawCards.length === 0) {
+          throw new Error('未在图片中识别到有效单词，请尝试更清晰的照片');
+        }
+
+        scannedDraftCards = rawCards.map(c => normalizeCard(c, lang));
+        if (!document.getElementById('scanDeckTitleInput').value.trim() && result.suggestedTitle) {
+          document.getElementById('scanDeckTitleInput').value = result.suggestedTitle;
+        }
+        document.getElementById('scanLangSelect').value = ['es-ES','en-US','ja-JP','fr-FR','de-DE','ko-KR'].includes(lang) ? lang : 'es-ES';
+
+        document.getElementById('scanStepUpload').classList.add('hidden');
+        document.getElementById('scanStepPreview').classList.remove('hidden');
+        renderScanDraftList();
+      } catch (err) {
+        console.error('识词失败:', err);
+        showToast(err.message || '识词失败，请检查网络或 AI 设置', 'error');
+      } finally {
+        loadingEl.classList.add('hidden');
+        startBtn.disabled = false;
+      }
+    }
+
+    async function enrichCurrentDeck() {
+      const deck = getCurrentDeck();
+      if (!deck || deck.cards.length === 0) return;
+
+      const missing = deck.cards.filter(c => !c.usage || !c.example || !c.ipa);
+      if (missing.length === 0) {
+        showToast('当前词库所有单词都已包含音标、用法和例句！', 'success');
+        return;
+      }
+
+      const batch = missing.slice(0, 15);
+      const btn = document.getElementById('enrichDeckBtn');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>补全中...</span>';
+
+      try {
+        const listStr = batch.map(c => `- id:${c.id} | term:${c.term} | meaning:${c.meaning}`).join('\n');
+        const prompt = `请为以下 ${deck.lang} 单词补全音节、IPA 音标、词语用法和实用例句（含中文翻译）。返回 JSON：
+{"items":[{"id":"原id","syllables":"","ipa":"","pos":"","usage":"","example":"","exampleZh":""}]}
+单词列表：
+${listStr}`;
+
+        const res = await callGeminiJSON([{ text: prompt }]);
+        const items = Array.isArray(res.items) ? res.items : [];
+        let updatedCount = 0;
+
+        items.forEach(item => {
+          const target = deck.cards.find(c => c.id === item.id);
+          if (!target) return;
+          if (!target.syllables && item.syllables) target.syllables = item.syllables;
+          if (!target.ipa && item.ipa) target.ipa = item.ipa;
+          if (!target.pos && item.pos) target.pos = item.pos;
+          if (!target.usage && item.usage) target.usage = item.usage;
+          if (!target.example && item.example) target.example = item.example;
+          if (!target.exampleZh && item.exampleZh) target.exampleZh = item.exampleZh;
+          updatedCount++;
+        });
+
+        saveState(deck);
+        renderAll();
+        showToast(`已成功为 ${updatedCount} 个单词补全用法与例句`, 'success');
+      } catch (err) {
+        showToast(err.message || 'AI 补全失败，请检查网络或 API 设置', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    async function aiFillSingleCard() {
+      const term = document.getElementById('cardTermInput').value.trim();
+      if (!term) {
+        showToast('请先输入外语单词', 'error');
+        return;
+      }
+      const deck = getCurrentDeck();
+      const lang = deck?.lang || 'es-ES';
+      const btn = document.getElementById('aiFillCardBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 生成中...';
+
+      try {
+        const prompt = `请为语言为 ${lang} 的单词或短语 "${term}" 生成学习词卡信息，返回严格 JSON：
+{"pos":"词性","syllables":"分音节","ipa":"IPA音标","meaning":"中文释义","category":"简短中文主题分类","usage":"1-2句中文用法说明","example":"一句自然实用例句","exampleZh":"例句中文翻译"}`;
+        const data = await callGeminiJSON([{ text: prompt }]);
+        if (data.pos) document.getElementById('cardPosInput').value = data.pos;
+        if (data.syllables) document.getElementById('cardSyllablesInput').value = data.syllables;
+        if (data.ipa) document.getElementById('cardIpaInput').value = data.ipa;
+        if (data.meaning && !document.getElementById('cardMeaningInput').value.trim()) {
+          document.getElementById('cardMeaningInput').value = data.meaning;
+        }
+        if (data.category && !document.getElementById('cardCategoryInput').value.trim()) {
+          document.getElementById('cardCategoryInput').value = data.category;
+        }
+        if (data.usage) document.getElementById('cardUsageInput').value = data.usage;
+        if (data.example) document.getElementById('cardExampleInput').value = data.example;
+        if (data.exampleZh) document.getElementById('cardExampleZhInput').value = data.exampleZh;
+        showToast('AI 已帮填完成，可微调后保存', 'success');
+      } catch (err) {
+        showToast(err.message || 'AI 帮填失败', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI 帮填';
+      }
+    }
+
+    function openCardEditor(card = null) {
+      document.getElementById('cardModalTitle').textContent = card ? '编辑词卡' : '手动新增词卡';
+      document.getElementById('editCardId').value = card ? card.id : '';
+      document.getElementById('cardTermInput').value = card ? card.term : '';
+      document.getElementById('cardPosInput').value = card ? card.pos : '';
+      document.getElementById('cardSyllablesInput').value = card ? card.syllables : '';
+      document.getElementById('cardIpaInput').value = card ? card.ipa : '';
+      document.getElementById('cardMeaningInput').value = card ? card.meaning : '';
+      document.getElementById('cardCategoryInput').value = card ? card.category : '';
+      document.getElementById('cardUsageInput').value = card ? card.usage : '';
+      document.getElementById('cardExampleInput').value = card ? card.example : '';
+      document.getElementById('cardExampleZhInput').value = card ? card.exampleZh : '';
+      openModal('cardModal');
+    }
+
+    function downloadJsonFile(filename, dataObj) {
+      const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ================= 全局渲染入口 =================
+    function renderAll() {
+      renderDeckHeader();
+      renderOverview();
+      rebuildFlashcardQueue(false);
+      renderFlashcard();
+      renderQuizSetup();
+    }
+
+    // ================= 事件绑定 =================
+    function bindEvents() {
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopReadAll();
+          state.activeTab = btn.dataset.tab;
+          renderDeckHeader();
+          if (state.activeTab === 'overview') renderOverview();
+          if (state.activeTab === 'flashcards') {
+            if (flashcardQueue.length === 0) rebuildFlashcardQueue(false);
+            renderFlashcard();
+          }
+          if (state.activeTab === 'quiz') {
+            renderQuizSetup();
+          }
+        });
+      });
+
+      document.getElementById('speedNormalBtn').addEventListener('click', () => {
+        state.settings.speechRate = 1.0;
+        renderDeckHeader();
+        savePreferencesToCloud();
+      });
+      document.getElementById('speedSlowBtn').addEventListener('click', () => {
+        state.settings.speechRate = 0.75;
+        renderDeckHeader();
+        savePreferencesToCloud();
+      });
+
+      document.getElementById('deckSelect').addEventListener('change', (e) => {
+        stopReadAll();
+        state.currentDeckId = e.target.value;
+        savePreferencesToCloud();
+        renderAll();
+      });
+
+      document.getElementById('newDeckBtn').addEventListener('click', () => {
+        document.getElementById('newDeckTitleInput').value = '';
+        openModal('newDeckModal');
+      });
+
+      document.getElementById('newDeckForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newDeckTitleInput').value.trim();
+        const lang = document.getElementById('newDeckLangSelect').value;
+        if (!title) return;
+        const newDeck = {
+          id: uid('deck'),
+          title,
+          lang,
+          createdAt: Date.now(),
+          cards: []
+        };
+        state.decks.unshift(newDeck);
+        state.currentDeckId = newDeck.id;
+        saveState(newDeck);
+        closeModal('newDeckModal');
+        renderAll();
+        showToast(`已创建词库「${title}」`, 'success');
+      });
+
+      document.getElementById('deleteDeckBtn').addEventListener('click', async () => {
+        if (state.decks.length <= 1) {
+          showToast('至少需要保留一个词库', 'error');
+          return;
+        }
+        const deck = getCurrentDeck();
+        const ok = await showConfirm('删除词库', `确定要删除整个词库「${deck.title}」吗？此操作无法撤销。`);
+        if (!ok) return;
+        const deletedId = deck.id;
+        state.decks = state.decks.filter(d => d.id !== deletedId);
+        state.currentDeckId = state.decks[0].id;
+        saveLocalSnapshot();
+        await deleteDeckFromCloud(deletedId);
+        await savePreferencesToCloud();
+        renderAll();
+        showToast('已删除词库');
+      });
+
+      document.getElementById('readAllBtn').addEventListener('click', startReadAll);
+      document.getElementById('toggleBlurBtn').addEventListener('click', () => {
+        state.settings.blurChinese = !state.settings.blurChinese;
+        savePreferencesToCloud();
+        renderOverview();
+      });
+      document.getElementById('toggleDetailsBtn').addEventListener('click', () => {
+        state.settings.showDetails = !state.settings.showDetails;
+        savePreferencesToCloud();
+        renderOverview();
+      });
+      document.getElementById('overviewSearchInput').addEventListener('input', (e) => {
+        overviewSearch = e.target.value;
+        renderOverview();
+      });
+
+      document.getElementById('overviewListContainer').addEventListener('click', async (e) => {
+        const revealEl = e.target.closest('[data-action="toggle-reveal"]');
+        if (revealEl && state.settings.blurChinese) {
+          revealEl.classList.toggle('revealed');
+          return;
+        }
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const deck = getCurrentDeck();
+        const card = deck?.cards.find(c => c.id === btn.dataset.id);
+        if (!card) return;
+
+        const action = btn.dataset.action;
+        if (action === 'speak-term') {
+          speakText(card.term, card.lang || deck.lang);
+        } else if (action === 'speak-example') {
+          speakText(card.example, card.lang || deck.lang);
+        } else if (action === 'toggle-mastered') {
+          card.mastered = !card.mastered;
+          saveState(deck);
+          renderDeckHeader();
+          renderOverview();
+        } else if (action === 'edit-card') {
+          openCardEditor(card);
+        } else if (action === 'delete-card') {
+          const ok = await showConfirm('删除词卡', `确定删除「${card.term}」吗？`);
+          if (!ok) return;
+          deck.cards = deck.cards.filter(c => c.id !== card.id);
+          saveState(deck);
+          renderAll();
+          showToast('已删除词卡');
+        }
+      });
+
+      document.getElementById('openAddCardBtn').addEventListener('click', () => openCardEditor(null));
+      document.getElementById('aiFillCardBtn').addEventListener('click', aiFillSingleCard);
+      document.getElementById('cardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const deck = getCurrentDeck();
+        if (!deck) return;
+        const editId = document.getElementById('editCardId').value;
+        const payload = normalizeCard({
+          id: editId || uid('card'),
+          term: document.getElementById('cardTermInput').value,
+          pos: document.getElementById('cardPosInput').value,
+          syllables: document.getElementById('cardSyllablesInput').value,
+          ipa: document.getElementById('cardIpaInput').value,
+          meaning: document.getElementById('cardMeaningInput').value,
+          category: document.getElementById('cardCategoryInput').value || '手动添加',
+          usage: document.getElementById('cardUsageInput').value,
+          example: document.getElementById('cardExampleInput').value,
+          exampleZh: document.getElementById('cardExampleZhInput').value,
+          lang: deck.lang
+        }, deck.lang);
+
+        if (editId) {
+          const idx = deck.cards.findIndex(c => c.id === editId);
+          if (idx !== -1) {
+            payload.mastered = deck.cards[idx].mastered;
+            deck.cards[idx] = payload;
+          }
+        } else {
+          deck.cards.unshift(payload);
+        }
+
+        saveState(deck);
+        closeModal('cardModal');
+        renderAll();
+        showToast(editId ? '词卡已更新并保存' : '已添加新词卡并保存', 'success');
+      });
+
+      document.getElementById('enrichDeckBtn').addEventListener('click', enrichCurrentDeck);
+
+      document.getElementById('fcFilterAllBtn').addEventListener('click', () => {
+        fcFilter = 'all';
+        rebuildFlashcardQueue(false);
+        renderFlashcard();
+      });
+      document.getElementById('fcFilterUnmasteredBtn').addEventListener('click', () => {
+        fcFilter = 'unmastered';
+        rebuildFlashcardQueue(false);
+        renderFlashcard();
+      });
+      document.getElementById('fcShowAllFallbackBtn').addEventListener('click', () => {
+        fcFilter = 'all';
+        rebuildFlashcardQueue(false);
+        renderFlashcard();
+      });
+      document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+        rebuildFlashcardQueue(true);
+        renderFlashcard();
+        showToast('已打乱卡片顺序');
+      });
+      document.getElementById('fcResetOrderBtn').addEventListener('click', () => {
+        rebuildFlashcardQueue(false);
+        renderFlashcard();
+      });
+
+      document.getElementById('fcCardInner').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        isCardFlipped = !isCardFlipped;
+        document.getElementById('fcCardInner').classList.toggle('is-flipped', isCardFlipped);
+      });
+
+      document.getElementById('fcFrontSpeakBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = flashcardQueue[flashcardIndex];
+        if (card) speakText(card.term, card.lang || getCurrentDeck()?.lang);
+      });
+      document.getElementById('fcBackSpeakBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = flashcardQueue[flashcardIndex];
+        if (card) speakText(card.term, card.lang || getCurrentDeck()?.lang);
+      });
+      document.getElementById('fcBackSpeakExampleBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = flashcardQueue[flashcardIndex];
+        if (card) speakText(card.example, card.lang || getCurrentDeck()?.lang);
+      });
+
+      document.getElementById('fcPrevBtn').addEventListener('click', () => stepFlashcard(-1));
+      document.getElementById('fcNextBtn').addEventListener('click', () => stepFlashcard(1));
+      document.getElementById('fcMarkUnknownBtn').addEventListener('click', () => markCurrentFlashcard(false));
+      document.getElementById('fcMarkKnownBtn').addEventListener('click', () => markCurrentFlashcard(true));
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const swipeArea = document.getElementById('fcSwipeArea');
+      swipeArea.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      swipeArea.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepFlashcard(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'flashcards') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const card = flashcardQueue[flashcardIndex];
+        if (!card) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          isCardFlipped = !isCardFlipped;
+          renderFlashcard();
+        } else if (e.key === 'ArrowRight') {
+          stepFlashcard(1);
+        } else if (e.key === 'ArrowLeft') {
+          stepFlashcard(-1);
+        } else if (e.key.toLowerCase() === 'r') {
+          speakText(card.term, card.lang || getCurrentDeck()?.lang);
+        } else if (e.key.toLowerCase() === 'e' && card.example) {
+          speakText(card.example, card.lang || getCurrentDeck()?.lang);
+        } else if (e.key.toLowerCase() === 'm') {
+          markCurrentFlashcard(!card.mastered);
+        }
+      });
+
+      document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizConfig.mode = btn.dataset.qmode;
+          renderQuizSetup();
+        });
+      });
+      document.querySelectorAll('.quiz-scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizConfig.scope = btn.dataset.qscope;
+          renderQuizSetup();
+        });
+      });
+      document.querySelectorAll('.quiz-count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizConfig.count = Number(btn.dataset.qcount);
+          renderQuizSetup();
+        });
+      });
+      document.getElementById('startQuizBtn').addEventListener('click', () => startQuiz());
+      document.getElementById('quitQuizBtn').addEventListener('click', () => {
+        document.getElementById('quizActiveCard').classList.add('hidden');
+        document.getElementById('quizSetupCard').classList.remove('hidden');
+      });
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        if (quizSession.index + 1 >= quizSession.questions.length) {
+          showQuizResults();
+        } else {
+          quizSession.index++;
+          renderQuizQuestion();
+        }
+      });
+      document.getElementById('quizRetryWrongBtn').addEventListener('click', () => {
+        startQuiz(quizSession.wrongCards);
+      });
+      document.getElementById('quizRestartBtn').addEventListener('click', () => {
+        document.getElementById('quizResultCard').classList.add('hidden');
+        document.getElementById('quizSetupCard').classList.remove('hidden');
+      });
+
+      document.getElementById('openScanModalBtn').addEventListener('click', () => {
+        pendingScanImageBase64 = '';
+        scannedDraftCards = [];
+        document.getElementById('scanFileInput').value = '';
+        document.getElementById('scanDeckTitleInput').value = '';
+        document.getElementById('scanPreviewImg').classList.add('hidden');
+        document.getElementById('scanPreviewPlaceholder').classList.remove('hidden');
+        document.getElementById('startScanBtn').disabled = true;
+        document.getElementById('scanStepUpload').classList.remove('hidden');
+        document.getElementById('scanStepPreview').classList.add('hidden');
+        openModal('scanModal');
+      });
+
+      document.getElementById('scanFileInput').addEventListener('change', (e) => {
+        if (e.target.files?.[0]) handleSelectedImageFile(e.target.files[0]);
+      });
+
+      document.addEventListener('paste', (e) => {
+        const modal = document.getElementById('scanModal');
+        if (modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) handleSelectedImageFile(file);
+            break;
+          }
+        }
+      });
+
+      document.getElementById('startScanBtn').addEventListener('click', runImageScan);
+      document.getElementById('scanReuploadBtn').addEventListener('click', () => {
+        document.getElementById('scanStepPreview').classList.add('hidden');
+        document.getElementById('scanStepUpload').classList.remove('hidden');
+      });
+
+      document.getElementById('saveScanNewDeckBtn').addEventListener('click', () => {
+        const valid = scannedDraftCards.filter(c => c.term.trim() && c.meaning.trim());
+        if (valid.length === 0) {
+          showToast('请至少保留一条有效词卡', 'error');
+          return;
+        }
+        const lang = document.getElementById('scanLangSelect').value === 'auto' ? 'es-ES' : document.getElementById('scanLangSelect').value;
+        const title = document.getElementById('scanDeckTitleInput').value.trim() || `拍照识词 ${new Date().toLocaleDateString()}`;
+        const newDeck = {
+          id: uid('deck'),
+          title,
+          lang,
+          createdAt: Date.now(),
+          cards: valid.map(c => normalizeCard(c, lang))
+        };
+        state.decks.unshift(newDeck);
+        state.currentDeckId = newDeck.id;
+        saveState(newDeck);
+        closeModal('scanModal');
+        renderAll();
+        showToast(`已保存新词库「${title}」(${valid.length}词)`, 'success');
+      });
+
+      document.getElementById('saveScanAppendBtn').addEventListener('click', () => {
+        const deck = getCurrentDeck();
+        const valid = scannedDraftCards.filter(c => c.term.trim() && c.meaning.trim());
+        if (!deck || valid.length === 0) return;
+        const existingTerms = new Set(deck.cards.map(c => c.term.toLowerCase()));
+        let added = 0;
+        valid.forEach(c => {
+          if (!existingTerms.has(c.term.trim().toLowerCase())) {
+            deck.cards.push(normalizeCard(c, deck.lang));
+            added++;
+          }
+        });
+        saveState(deck);
+        closeModal('scanModal');
+        renderAll();
+        showToast(`已追加 ${added} 个新词到「${deck.title}」`, 'success');
+      });
+
+      document.getElementById('openImportExportBtn').addEventListener('click', () => {
+        document.getElementById('importJsonTextarea').value = '';
+        openModal('importExportModal');
+      });
+
+      document.getElementById('exportCopyBtn').addEventListener('click', async () => {
+        const deck = getCurrentDeck();
+        if (!deck) return;
+        const text = JSON.stringify(serializeDeck(deck), null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('已复制当前词库 JSON 到剪贴板', 'success');
+        } catch (e) {
+          showToast('复制失败，请尝试下载文件', 'error');
+        }
+      });
+
+      document.getElementById('exportDownloadBtn').addEventListener('click', () => {
+        const deck = getCurrentDeck();
+        if (!deck) return;
+        downloadJsonFile(`${deck.title.replace(/[\\/:*?"<>|]/g, '_')}.json`, serializeDeck(deck));
+      });
+
+      document.getElementById('exportAllDownloadBtn').addEventListener('click', () => {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadJsonFile(`词卡工坊_全站备份_${dateStr}.json`, {
+          type: 'vocab_card_studio_backup',
+          exportedAt: Date.now(),
+          decks: state.decks.map(serializeDeck)
+        });
+        showToast('已导出全部词库备份文件', 'success');
+      });
+
+      document.getElementById('confirmImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('importJsonTextarea').value.trim();
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+
+          // 支持导入全站多词库备份
+          if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
+            let count = 0;
+            parsed.decks.forEach(d => {
+              if (!Array.isArray(d.cards)) return;
+              const importedDeck = {
+                id: uid('deck'),
+                title: d.title || '导入词库',
+                lang: d.lang || 'es-ES',
+                createdAt: Date.now() + count,
+                cards: d.cards.map(c => normalizeCard(c, d.lang || 'es-ES'))
+              };
+              state.decks.unshift(importedDeck);
+              saveState(importedDeck);
+              count++;
+            });
+            if (count > 0) {
+              state.currentDeckId = state.decks[0].id;
+              savePreferencesToCloud();
+              closeModal('importExportModal');
+              renderAll();
+              showToast(`成功导入 ${count} 个词库`, 'success');
+              return;
+            }
+          }
+
+          const cardsArr = Array.isArray(parsed) ? parsed : parsed.cards;
+          if (!Array.isArray(cardsArr) || cardsArr.length === 0) {
+            throw new Error('JSON 中缺少有效的 cards 数组');
+          }
+          const lang = parsed.lang || 'es-ES';
+          const newDeck = {
+            id: uid('deck'),
+            title: parsed.title || `导入词库 (${cardsArr.length}词)`,
+            lang,
+            createdAt: Date.now(),
+            cards: cardsArr.map(c => normalizeCard(c, lang))
+          };
+          state.decks.unshift(newDeck);
+          state.currentDeckId = newDeck.id;
+          saveState(newDeck);
+          closeModal('importExportModal');
+          renderAll();
+          showToast(`成功导入词库「${newDeck.title}」`, 'success');
+        } catch (err) {
+          showToast(`导入失败：${err.message}`, 'error');
+        }
+      });
+
+      document.getElementById('openApiModalBtn').addEventListener('click', () => {
+        document.getElementById('apiKeyInput').value = customApiKey || '';
+        openModal('apiModal');
+      });
+      document.getElementById('saveApiKeyBtn').addEventListener('click', async () => {
+        customApiKey = document.getElementById('apiKeyInput').value.trim();
+        await savePreferencesToCloud();
+        closeModal('apiModal');
+        showToast('AI 接口设置已保存', 'success');
+      });
+      document.getElementById('clearApiKeyBtn').addEventListener('click', async () => {
+        document.getElementById('apiKeyInput').value = '';
+        customApiKey = '';
+        await savePreferencesToCloud();
+        showToast('已清空 API Key');
+      });
+    }
+
+    // ================= 安全启动 =================
+    function bootApp() {
+      window.applyVocabTailwindConfig();
+      const loadedLocal = loadLocalSnapshot();
+      if (!loadedLocal || state.decks.length === 0) {
+        state.decks = [JSON.parse(JSON.stringify(SAMPLE_DECK))];
+        state.currentDeckId = state.decks[0].id;
+      } else if (!state.currentDeckId) {
+        state.currentDeckId = state.decks[0].id;
+      }
+      bindEvents();
+      renderAll();
+      initCloudStorage();
+    }
+
+    if (document.readyState === 'complete') {
+      bootApp();
+    } else {
+      window.addEventListener('load', bootApp);
+    }
+  </script>
+</body>
+</html>
