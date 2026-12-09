@@ -5,21 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>词卡工坊 · VocabCard Studio</title>
 
-  <!-- iPad / 手机「添加到主屏幕」App 模式适配 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="词卡工坊" />
   <meta name="theme-color" content="#FAF8F3" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23C85A38'/%3E%3Cpath d='M32 36c0-4 3-7 7-7h18c9 0 15 4 15 11v52c-4-4-10-6-17-6H39c-4 0-7-3-7-7V36zm64 0c0-4-3-7-7-7H71c-9 0-15 4-15 11v52c4-4 10-6 17-6h16c4 0 7-3 7-7V36z' fill='none' stroke='%23FAF8F3' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23C85A38'/%3E%3Cpath d='M45 50c0-6 4-10 10-10h25c13 0 21 6 21 15v73c-6-5-14-8-24-8H55c-6 0-10-4-10-10V50zm90 0c0-6-4-10-10-10h-25c-13 0-21 6-21 15v73c6-5 14-8 24-8h22c6 0 10-4 10-10V50z' fill='none' stroke='%23FAF8F3' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
-  <!-- 字体：Inter 与 Noto Serif SC（离线或弱网时平滑回退系统字体） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN 及安全配置注入 -->
   <script>
     window.applyVocabTailwindConfig = function () {
       try {
@@ -96,7 +92,6 @@
       overflow-y: auto;
     }
 
-    /* 隐藏中文自测模糊遮罩（点击可临时揭晓） */
     .blur-masked {
       filter: blur(7px);
       user-select: none;
@@ -107,7 +102,6 @@
       filter: none;
     }
 
-    /* 朗读高亮动画 */
     .reading-highlight {
       border-color: #C85A38 !important;
       background-color: #FDF1EC !important;
@@ -130,7 +124,6 @@
   <!-- ================= 顶部导航栏 ================= -->
   <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur border-b border-stoneBorder">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- 左侧品牌与保存状态 -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -148,7 +141,6 @@
         </div>
       </div>
 
-      <!-- 右侧核心操作按钮 -->
       <div class="flex items-center gap-2 flex-wrap">
         <button id="openScanModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold shadow-sm active:scale-95 transition">
           <span>📷</span>
@@ -169,6 +161,7 @@
         </button>
         <button id="openApiModalBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-cream border border-stoneBorder text-warmGray text-sm active:scale-95 transition" title="AI 接口设置">
           <span>⚙️</span>
+          <span id="headerProviderTag" class="hidden lg:inline text-xs font-semibold text-terracotta">智谱 AI</span>
         </button>
       </div>
     </div>
@@ -177,7 +170,6 @@
   <!-- ================= 主工作区 ================= -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-    <!-- 词库选择器与学习进度卡片 -->
     <section class="bg-cardBg rounded-2xl border border-stoneBorder p-4 sm:p-5 shadow-paper">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-2 flex-wrap flex-1">
@@ -208,7 +200,6 @@
         </div>
       </div>
 
-      <!-- 模式切换标签栏 -->
       <div class="mt-4 pt-4 border-t border-stoneBorder/70 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex p-1 rounded-xl bg-cream border border-stoneBorder/70 w-full sm:w-auto">
           <button type="button" data-tab="overview" class="tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition">
@@ -280,7 +271,6 @@
       <div id="fcStage" class="max-w-2xl mx-auto space-y-4">
         <div id="fcSwipeArea" class="perspective-1000 select-none">
           <div id="fcCardInner" class="flip-card-inner cursor-pointer">
-            <!-- 卡片正面 -->
             <div class="flip-face bg-cardBg border-2 border-stoneBorder shadow-card p-6 sm:p-8 flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2">
                 <span id="fcFrontCategory" class="px-3 py-1 rounded-full bg-cream text-warmGray text-xs font-semibold"></span>
@@ -304,7 +294,6 @@
               </div>
             </div>
 
-            <!-- 卡片背面 -->
             <div class="flip-face flip-face-back bg-cardBg border-2 border-terracotta/35 shadow-card p-5 sm:p-7 flex flex-col gap-4">
               <div class="flex items-start justify-between gap-3 border-b border-stoneBorder/70 pb-3">
                 <div>
@@ -698,15 +687,36 @@
         <button type="button" data-close-modal="apiModal" class="w-8 h-8 rounded-full hover:bg-cream text-warmGray">✕</button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="text-xs text-warmGray leading-relaxed">
-          部署为你的个人独立网站后，只需在此填入一次自己的免费 <strong>Gemini API Key</strong>（可在 Google AI Studio 免费获取），即可永久使用「拍照识词」「AI 补全用法例句」与「AI 帮填」。密钥仅保存在你当前设备的浏览器中，不会上传给任何第三方。
-        </p>
         <div>
-          <label class="block text-xs font-semibold text-warmGray mb-1">Gemini API Key</label>
+          <label class="block text-xs font-semibold text-warmGray mb-1.5">选择 AI 引擎</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-provider="zhipu" class="provider-select-btn py-2 px-3 rounded-xl border text-xs font-bold transition">
+              智谱 AI（国内直连·免费）
+            </button>
+            <button type="button" data-provider="gemini" class="provider-select-btn py-2 px-3 rounded-xl border text-xs font-bold transition">
+              Google Gemini
+            </button>
+          </div>
+        </div>
+
+        <div id="zhipuKeyGroup" class="space-y-2">
+          <p class="text-xs text-warmGray leading-relaxed">
+            前往 <strong>open.bigmodel.cn</strong> 手机号注册即可获取智谱 API Key，无需外币卡，国内直连无需代理；密钥仅保存在本地浏览器。
+          </p>
+          <label class="block text-xs font-semibold text-warmGray">智谱 API Key</label>
+          <input id="zhipuApiKeyInput" type="password" placeholder="粘贴智谱开放平台 API Key..." class="w-full px-3 py-2.5 rounded-xl bg-paper border border-stoneBorder text-sm font-mono" />
+        </div>
+
+        <div id="geminiKeyGroup" class="hidden space-y-2">
+          <p class="text-xs text-warmGray leading-relaxed">
+            填入 Google AI Studio 生成的 <strong>Gemini API Key</strong>，仅保存在当前浏览器本地。
+          </p>
+          <label class="block text-xs font-semibold text-warmGray">Gemini API Key</label>
           <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2.5 rounded-xl bg-paper border border-stoneBorder text-sm font-mono" />
         </div>
+
         <div class="flex justify-between items-center pt-1">
-          <button id="clearApiKeyBtn" type="button" class="text-xs text-warmGray hover:text-red-600 underline">清空密钥</button>
+          <button id="clearApiKeyBtn" type="button" class="text-xs text-warmGray hover:text-red-600 underline">清空当前密钥</button>
           <div class="flex gap-2">
             <button type="button" data-close-modal="apiModal" class="px-4 py-2 rounded-xl bg-cream text-sm font-semibold">取消</button>
             <button id="saveApiKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-terracotta text-white text-sm font-semibold">保存</button>
@@ -738,24 +748,28 @@
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025'];
+    const ZHIPU_VISION_MODELS = ['glm-4v-flash', 'glm-4.6v-flash'];
+    const ZHIPU_TEXT_MODELS = ['glm-4-flash', 'glm-4.7-flash'];
+    const ZHIPU_CHAT_ENDPOINT = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
     const BUILTIN_API_KEY = '';
     const LOCAL_STORAGE_KEY = 'vocab_card_studio_personal_v2';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
     const isSandboxCloud = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
 
-    // 云端运行态（仅在内置预览沙箱可用；部署为个人网站时自动切换为本地持久存储）
     let db = null;
     let auth = null;
     let currentUser = null;
     let unsubscribeDecks = null;
     let hasInitializedFromCloud = false;
     let hasPendingLocalEdits = false;
+    let aiProvider = 'zhipu';
+    let zhipuApiKey = '';
     let customApiKey = '';
+    let modalDraftProvider = 'zhipu';
 
-    // 预置示例词库：精选《现代西班牙语 1》核心高频 16 词
     const SAMPLE_DECK = {
-      id: 'sample_es_starter_1',
-      title: '示例：现西1 核心高频 16 词',
+      id: 'deck_es_1_lesson_1',
+      title: '现西1 · 第1课核心词汇示例',
       lang: 'es-ES',
       createdAt: 1700000000000,
       cards: [
@@ -788,48 +802,6 @@
           mastered: false
         },
         {
-          id: 'c_encantado',
-          term: 'encantado, da',
-          syllables: 'en·can·ta·do / -da',
-          ipa: '/enkanˈtado/',
-          pos: 'p.p.',
-          meaning: '很高兴（认识您/你）',
-          category: '打招呼与寒暄',
-          usage: '初次见面寒暄词，按说话人自身的性别选择词尾：男生说 encantado，女生说 encantada。',
-          example: 'Me llamo Elena. — ¡Encantado de conocerte!',
-          exampleZh: '我叫艾蕾娜。——很高兴认识你！',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_mucho_gusto',
-          term: 'mucho gusto',
-          syllables: 'mu·cho gus·to',
-          ipa: '/ˈmutʃo ˈgusto/',
-          pos: '短语',
-          meaning: '很高兴认识你/您/诸位',
-          category: '打招呼与寒暄',
-          usage: '初次见面时的礼貌客套语，不受说话人性别限制，男女通用。',
-          example: 'Soy Tomás, mucho gusto.',
-          exampleZh: '我是托马斯，很高兴认识你。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_que_va',
-          term: '¡Qué va!',
-          syllables: '¡Qué va!',
-          ipa: '/ˈke ˈba/',
-          pos: '感叹语',
-          meaning: '不是！哪里！',
-          category: '打招呼与寒暄',
-          usage: '地道口语高频表达，用于轻松否认对方的猜测或自谦。注意 qu 中的 u 不发音，v 读 /b/。',
-          example: '¿Son novios? — ¡Qué va! Solo somos amigos.',
-          exampleZh: '他们是情侣吗？——哪里！我们只是朋友。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
           id: 'c_llamarse',
           term: 'llamarse',
           syllables: 'lla·mar·se',
@@ -840,20 +812,6 @@
           usage: '自复动词（v.+se），陈述式现在时常用变位：me llamo（我叫）、te llamas（你叫）、se llama（他/她/您叫）。',
           example: '¿Cómo te llamas tú?',
           exampleZh: '你叫什么名字？',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_me_llamo',
-          term: 'me llamo',
-          syllables: 'me lla·mo',
-          ipa: '/me ˈʝamo/',
-          pos: '变位',
-          meaning: '我叫……',
-          category: '核心动词与变位',
-          usage: 'llamarse 的第一人称单数（yo）变位，自我介绍时最常用的开头，可省略主语 yo。',
-          example: 'Hola, me llamo Paco.',
-          exampleZh: '你好，我叫帕科。',
           lang: 'es-ES',
           mastered: false
         },
@@ -870,123 +828,10 @@
           exampleZh: '我们是西班牙语学生。',
           lang: 'es-ES',
           mastered: false
-        },
-        {
-          id: 'c_conocer',
-          term: 'conocer',
-          syllables: 'co·no·cer',
-          ipa: '/konoˈθeɾ/',
-          pos: 'tr.',
-          meaning: '认识，了解',
-          category: '核心动词与变位',
-          usage: '及物动词，可直接接人或地方（接具体人时通常加前置词 a）。注意 ce 按西班牙标准音发咬舌音 /θ/。',
-          example: 'Mucho gusto en conocerlos.',
-          exampleZh: '很高兴认识诸位。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_usted',
-          term: 'usted',
-          syllables: 'us·ted',
-          ipa: '/usˈted/',
-          pos: 'pron.',
-          meaning: '您',
-          category: '代词与冠词',
-          usage: '礼貌敬称（复数为 ustedes）。虽然语义是“您”，但语法上永远搭配第三人称单数动词变位（如 usted es / se llama）。',
-          example: '¿Cómo se llama usted?',
-          exampleZh: '请问您贵姓/怎么称呼？',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_como',
-          term: 'cómo',
-          syllables: 'có·mo',
-          ipa: '/ˈkomo/',
-          pos: 'adv.',
-          meaning: '怎么',
-          category: '疑问与虚词',
-          usage: '疑问副词，必须带重音符号（区别于表“像……一样”的 como），西语问句前后须成对使用 ¿...?。',
-          example: '¿Cómo se llama ese chico?',
-          exampleZh: '那个小伙子叫什么名字？',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_quien',
-          term: 'quién, quiénes',
-          syllables: 'quién / quié·nes',
-          ipa: '/kjen/ /ˈkjenes/',
-          pos: 'pron.',
-          meaning: '谁，哪几位',
-          category: '疑问与虚词',
-          usage: '疑问代词，有单复数之分：问一个人用 quién，问多个人用 quiénes。',
-          example: '¿Quiénes son ellas?',
-          exampleZh: '她们是谁？',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_amigo',
-          term: 'amigo, ga',
-          syllables: 'a·mi·go / -ga',
-          ipa: '/aˈmigo/',
-          pos: 'm., f.',
-          meaning: '朋友',
-          category: '人物与身份',
-          usage: '按性别变化词尾：男性朋友 amigo，女性朋友 amiga；男女混合的一群朋友用阳性复数 amigos。',
-          example: 'Susana es mi amiga china.',
-          exampleZh: '苏萨娜是我的中国朋友。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_profesor',
-          term: 'profesor, ra',
-          syllables: 'pro·fe·sor / -ra',
-          ipa: '/pɾofeˈsoɾ/',
-          pos: 'm., f.',
-          meaning: '教师，老师',
-          category: '人物与身份',
-          usage: '阳性以辅音 r 结尾，重音落在尾音节 sor；阴性直接加 -a 变成 profesora。',
-          example: 'Él es nuestro profesor de chino.',
-          exampleZh: '他是我们的中文老师。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_estudiante',
-          term: 'estudiante',
-          syllables: 'es·tu·dian·te',
-          ipa: '/estuˈdjante/',
-          pos: 'm., f.',
-          meaning: '学生',
-          category: '人物与身份',
-          usage: '阴阳同形名词，词尾不随性别改变，靠前面的冠词区分性别（el estudiante / la estudiante）。',
-          example: 'Elena es una estudiante mexicana.',
-          exampleZh: '艾蕾娜是一名墨西哥学生。',
-          lang: 'es-ES',
-          mastered: false
-        },
-        {
-          id: 'c_joven',
-          term: 'joven',
-          syllables: 'jo·ven (复数 jó·ve·nes)',
-          ipa: '/ˈxoben/',
-          pos: 'm., f.',
-          meaning: '青年人',
-          category: '人物与身份',
-          usage: '阴阳同形；变复数加 -es 时为保持原重音位置，必须补写重音符号成为 jóvenes。',
-          example: 'Los jóvenes son cubanos y chilenos.',
-          exampleZh: '那些青年人是古巴人和智利人。',
-          lang: 'es-ES',
-          mastered: false
         }
       ]
     };
 
-    // 应用核心状态
     const state = {
       decks: [],
       currentDeckId: '',
@@ -998,7 +843,6 @@
       }
     };
 
-    // 模式局部运行态
     let overviewSearch = '';
     let isReadingAll = false;
     let readAllToken = 0;
@@ -1017,12 +861,10 @@
       answered: false
     };
 
-    // 拍照识词临时态
     let pendingScanImageBase64 = '';
     let pendingScanMimeType = 'image/jpeg';
     let scannedDraftCards = [];
 
-    // ================= 工具函数 =================
     function uid(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -1041,7 +883,29 @@
     }
 
     function getActiveApiKey() {
-      return customApiKey || BUILTIN_API_KEY;
+      if (aiProvider === 'gemini') {
+        return customApiKey || BUILTIN_API_KEY;
+      }
+      return zhipuApiKey || '';
+    }
+
+    function updateProviderTag() {
+      const tag = document.getElementById('headerProviderTag');
+      if (!tag) return;
+      tag.textContent = aiProvider === 'gemini' ? 'Gemini' : '智谱 AI';
+    }
+
+    function renderProviderModalUI() {
+      document.querySelectorAll('.provider-select-btn').forEach(btn => {
+        const active = btn.dataset.provider === modalDraftProvider;
+        btn.className = `provider-select-btn py-2 px-3 rounded-xl border text-xs font-bold transition ${
+          active
+            ? 'bg-terracottaLight border-terracotta text-terracotta'
+            : 'bg-paper border-stoneBorder text-warmGray hover:text-charcoal'
+        }`;
+      });
+      document.getElementById('zhipuKeyGroup').classList.toggle('hidden', modalDraftProvider !== 'zhipu');
+      document.getElementById('geminiKeyGroup').classList.toggle('hidden', modalDraftProvider !== 'gemini');
     }
 
     function updateSyncBadge(text, tone = 'neutral') {
@@ -1110,7 +974,6 @@
       el.classList.remove('flex');
     }
 
-    // ================= 语音朗读引擎 (Web Speech API) =================
     function stopSpeech() {
       try {
         if ('speechSynthesis' in window && window.speechSynthesis) {
@@ -1156,7 +1019,6 @@
       }
     }
 
-    // ================= 双模数据持久化（个人网站 localStorage + 预览云端 Firestore） =================
     function normalizeCard(c, fallbackLang = 'es-ES') {
       return {
         id: c.id || uid('card'),
@@ -1205,6 +1067,12 @@
         if (parsed.settings) {
           state.settings = { ...state.settings, ...parsed.settings };
         }
+        if (parsed.aiProvider === 'gemini' || parsed.aiProvider === 'zhipu') {
+          aiProvider = parsed.aiProvider;
+        }
+        if (typeof parsed.zhipuApiKey === 'string') {
+          zhipuApiKey = parsed.zhipuApiKey;
+        }
         if (typeof parsed.apiKey === 'string') {
           customApiKey = parsed.apiKey;
         }
@@ -1221,6 +1089,8 @@
           decks: state.decks.map(serializeDeck),
           currentDeckId: state.currentDeckId,
           settings: state.settings,
+          aiProvider,
+          zhipuApiKey: zhipuApiKey || '',
           apiKey: customApiKey || '',
           updatedAt: Date.now()
         };
@@ -1276,6 +1146,8 @@
         await setDoc(prefRef, {
           currentDeckId: state.currentDeckId || '',
           settings: state.settings,
+          aiProvider,
+          zhipuApiKey: zhipuApiKey || '',
           apiKey: customApiKey || '',
           updatedAt: Date.now()
         }, { merge: true });
@@ -1296,7 +1168,6 @@
     }
 
     async function initCloudStorage() {
-      // 独立个人网站模式：直接使用浏览器本地永久存储
       if (!isSandboxCloud) {
         const ok = saveLocalSnapshot();
         updateSyncBadge(ok ? '💾 已本地自动保存' : '⚠️ 隐私模式不保存', ok ? 'saved' : 'error');
@@ -1342,6 +1213,12 @@
             }
             if (prefData.currentDeckId) {
               state.currentDeckId = prefData.currentDeckId;
+            }
+            if (prefData.aiProvider === 'gemini' || prefData.aiProvider === 'zhipu') {
+              aiProvider = prefData.aiProvider;
+            }
+            if (typeof prefData.zhipuApiKey === 'string' && prefData.zhipuApiKey) {
+              zhipuApiKey = prefData.zhipuApiKey;
             }
             if (typeof prefData.apiKey === 'string' && prefData.apiKey) {
               customApiKey = prefData.apiKey;
@@ -1421,15 +1298,14 @@
       }
     }
 
-    // ================= 顶部状态与 Tab 渲染 =================
     function renderDeckHeader() {
+      updateProviderTag();
       const select = document.getElementById('deckSelect');
-      const deck = getCurrentDeck();
-
       select.innerHTML = state.decks.map(d =>
-        `<option value="${escapeHtml(d.id)}" ${d.id === deck?.id ? 'selected' : ''}>${escapeHtml(d.title)} (${d.cards.length}词)</option>`
+        `<option value="${escapeHtml(d.id)}" ${d.id === state.currentDeckId ? 'selected' : ''}>${escapeHtml(d.title)} (${d.cards.length}词)</option>`
       ).join('');
 
+      const deck = getCurrentDeck();
       const total = deck ? deck.cards.length : 0;
       const mastered = deck ? deck.cards.filter(c => c.mastered).length : 0;
       const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
@@ -1439,25 +1315,149 @@
       document.getElementById('masteredPercentEl').textContent = `${pct}%`;
       document.getElementById('masteredBarEl').style.width = `${pct}%`;
 
-      const normalBtn = document.getElementById('speedNormalBtn');
-      const slowBtn = document.getElementById('speedSlowBtn');
-      const isSlow = state.settings.speechRate < 0.9;
-      normalBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${!isSlow ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
-      slowBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${isSlow ? 'bg-charcoal text-white border-charcoal' : 'bg-paper text-warmGray border-stoneBorder'}`;
-
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
         btn.className = `tab-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition ${
-          active ? 'bg-white text-terracotta shadow-sm' : 'text-warmGray hover:text-charcoal'
+          active
+            ? 'bg-white text-terracotta shadow-sm'
+            : 'text-warmGray hover:text-charcoal'
         }`;
       });
 
       document.getElementById('panel-overview').classList.toggle('hidden', state.activeTab !== 'overview');
       document.getElementById('panel-flashcards').classList.toggle('hidden', state.activeTab !== 'flashcards');
       document.getElementById('panel-quiz').classList.toggle('hidden', state.activeTab !== 'quiz');
+
+      const normalBtn = document.getElementById('speedNormalBtn');
+      const slowBtn = document.getElementById('speedSlowBtn');
+      const isSlow = Math.abs((state.settings.speechRate || 1.0) - 0.75) < 0.05;
+      normalBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${!isSlow ? 'bg-terracottaLight border-terracotta text-terracotta font-semibold' : 'bg-paper border-stoneBorder text-warmGray'}`;
+      slowBtn.className = `px-2.5 py-1.5 rounded-lg border font-medium transition ${isSlow ? 'bg-terracottaLight border-terracotta text-terracotta font-semibold' : 'bg-paper border-stoneBorder text-warmGray'}`;
     }
 
-    // ================= 模式 1：先顺一遍渲染 =================
+    function parseJsonFromModelText(rawText) {
+      const cleaned = String(rawText || '')
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (!match) {
+          throw new Error('AI 返回内容未能解析为有效 JSON');
+        }
+        return JSON.parse(match[0]);
+      }
+    }
+
+    async function callZhipuJSON(promptText, imageParts = []) {
+      const apiKey = (zhipuApiKey || '').trim();
+      if (!apiKey) {
+        modalDraftProvider = 'zhipu';
+        document.getElementById('zhipuApiKeyInput').value = '';
+        document.getElementById('apiKeyInput').value = customApiKey || '';
+        renderProviderModalUI();
+        openModal('apiModal');
+        throw new Error('请先在设置中填入智谱 AI API Key（open.bigmodel.cn 免费获取）');
+      }
+
+      const content = [];
+      for (const img of imageParts) {
+        if (img?.inlineData?.data) {
+          const mime = img.inlineData.mimeType || 'image/jpeg';
+          content.push({
+            type: 'image_url',
+            image_url: { url: `data:${mime};base64,${img.inlineData.data}` }
+          });
+        }
+      }
+      content.push({ type: 'text', text: promptText });
+
+      const models = imageParts.length > 0 ? ZHIPU_VISION_MODELS : ZHIPU_TEXT_MODELS;
+      let lastError = null;
+
+      for (const model of models) {
+        try {
+          const res = await fetch(ZHIPU_CHAT_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [{ role: 'user', content }],
+              temperature: 0.2
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          }
+
+          const data = await res.json();
+          const rawText = data?.choices?.[0]?.message?.content || '';
+          return parseJsonFromModelText(rawText);
+        } catch (err) {
+          lastError = err;
+          console.warn(`智谱模型 ${model} 请求失败，尝试备用模型:`, err);
+        }
+      }
+
+      throw lastError || new Error('智谱 AI 请求失败，请检查密钥或网络');
+    }
+
+    async function callGeminiJSON(parts) {
+      if (aiProvider === 'zhipu') {
+        const textParts = parts.filter(p => typeof p?.text === 'string').map(p => p.text).join('\n\n');
+        const imageParts = parts.filter(p => Boolean(p?.inlineData?.data));
+        return callZhipuJSON(textParts, imageParts);
+      }
+
+      const apiKey = getActiveApiKey();
+      if (!apiKey && !isSandboxCloud) {
+        modalDraftProvider = 'gemini';
+        document.getElementById('zhipuApiKeyInput').value = zhipuApiKey || '';
+        document.getElementById('apiKeyInput').value = '';
+        renderProviderModalUI();
+        openModal('apiModal');
+        throw new Error('请先在设置中填入 Gemini API Key，或切换为免费的「智谱 AI」');
+      }
+
+      let lastError = null;
+      for (const model of GEMINI_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.2
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          }
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return parseJsonFromModelText(rawText);
+        } catch (err) {
+          lastError = err;
+          console.warn(`模型 ${model} 请求失败，尝试备用模型:`, err);
+        }
+      }
+      throw lastError || new Error('AI 请求失败，请检查网络或点击右上角 ⚙️ 核对 API Key');
+    }
+
     function renderOverview() {
       const container = document.getElementById('overviewListContainer');
       const deck = getCurrentDeck();
@@ -1638,7 +1638,6 @@
       step();
     }
 
-    // ================= 模式 2：抽认卡辨认 =================
     function rebuildFlashcardQueue(shuffle = false) {
       const deck = getCurrentDeck();
       if (!deck) {
@@ -1768,7 +1767,6 @@
       }
     }
 
-    // ================= 模式 3：随机抽查 =================
     function renderQuizSetup() {
       document.querySelectorAll('.quiz-mode-btn').forEach(btn => {
         const active = btn.dataset.qmode === quizConfig.mode;
@@ -1954,47 +1952,6 @@
         wrongWrap.classList.add('hidden');
         retryBtn.classList.add('hidden');
       }
-    }
-
-    // ================= Gemini AI 调用（识词 / 补全用法与例句） =================
-    async function callGeminiJSON(parts) {
-      const apiKey = getActiveApiKey();
-      if (!apiKey && !isSandboxCloud) {
-        document.getElementById('apiKeyInput').value = '';
-        openModal('apiModal');
-        throw new Error('请先在设置中填入你的免费 Gemini API Key，即可启用拍照识词与 AI 补全');
-      }
-
-      let lastError = null;
-      for (const model of GEMINI_MODELS) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.2
-              }
-            })
-          });
-
-          if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
-          }
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-          return JSON.parse(cleaned);
-        } catch (err) {
-          lastError = err;
-          console.warn(`模型 ${model} 请求失败，尝试备用模型:`, err);
-        }
-      }
-      throw lastError || new Error('AI 请求失败，请检查网络或点击右上角 ⚙️ 核对 Gemini API Key');
     }
 
     function compressImageFile(file, maxSide = 1600) {
@@ -2260,7 +2217,6 @@ ${listStr}`;
       URL.revokeObjectURL(url);
     }
 
-    // ================= 全局渲染入口 =================
     function renderAll() {
       renderDeckHeader();
       renderOverview();
@@ -2269,7 +2225,6 @@ ${listStr}`;
       renderQuizSetup();
     }
 
-    // ================= 事件绑定 =================
     function bindEvents() {
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -2694,7 +2649,6 @@ ${listStr}`;
         try {
           const parsed = JSON.parse(raw);
 
-          // 支持导入全站多词库备份
           if (parsed && Array.isArray(parsed.decks) && parsed.decks.length > 0) {
             let count = 0;
             parsed.decks.forEach(d => {
@@ -2744,24 +2698,43 @@ ${listStr}`;
       });
 
       document.getElementById('openApiModalBtn').addEventListener('click', () => {
+        modalDraftProvider = aiProvider;
+        document.getElementById('zhipuApiKeyInput').value = zhipuApiKey || '';
         document.getElementById('apiKeyInput').value = customApiKey || '';
+        renderProviderModalUI();
         openModal('apiModal');
       });
+
+      document.querySelectorAll('.provider-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalDraftProvider = btn.dataset.provider === 'gemini' ? 'gemini' : 'zhipu';
+          renderProviderModalUI();
+        });
+      });
+
       document.getElementById('saveApiKeyBtn').addEventListener('click', async () => {
+        aiProvider = modalDraftProvider;
+        zhipuApiKey = document.getElementById('zhipuApiKeyInput').value.trim();
         customApiKey = document.getElementById('apiKeyInput').value.trim();
+        updateProviderTag();
         await savePreferencesToCloud();
         closeModal('apiModal');
-        showToast('AI 接口设置已保存', 'success');
+        showToast(`已保存并切换至 ${aiProvider === 'gemini' ? 'Google Gemini' : '智谱 AI'}`, 'success');
       });
+
       document.getElementById('clearApiKeyBtn').addEventListener('click', async () => {
-        document.getElementById('apiKeyInput').value = '';
-        customApiKey = '';
+        if (modalDraftProvider === 'gemini') {
+          document.getElementById('apiKeyInput').value = '';
+          customApiKey = '';
+        } else {
+          document.getElementById('zhipuApiKeyInput').value = '';
+          zhipuApiKey = '';
+        }
         await savePreferencesToCloud();
-        showToast('已清空 API Key');
+        showToast('已清空当前引擎密钥');
       });
     }
 
-    // ================= 安全启动 =================
     function bootApp() {
       window.applyVocabTailwindConfig();
       const loadedLocal = loadLocalSnapshot();
